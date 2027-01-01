@@ -85,15 +85,52 @@ HEADERS = {
 print('token ready for', REPO, 'branch', BRANCH)
 '''
 
+CELL_PREFLIGHT = r'''# @title 2b) Preflight — verify the token can actually see this repo (diagnoses 403s)
+import requests
+API = 'https://api.github.com'
+r = requests.get(f'{API}/repos/{REPO}', headers=HEADERS, timeout=60)
+print('GET /repos/' + REPO, '->', r.status_code)
+if r.status_code == 401:
+    raise SystemExit('Token rejected (401): expired, revoked, or mistyped. Create a NEW token (see instructions) and re-run from cell 2.')
+if r.status_code == 403:
+    raise SystemExit('Token forbidden (403): the token was not granted access to this repository, or lacks permissions. '
+                     'Recreate it with: Repository access = Only select repositories -> E- ; '
+                     'Permissions -> Contents = Read and write. Then re-run from cell 2.')
+r.raise_for_status()
+print('repo visible:', r.json().get('full_name'))
+r2 = requests.get(f'{API}/repos/{REPO}/contents/web', headers=HEADERS,
+                  params={'ref': BRANCH}, timeout=60)
+print('GET contents/web ->', r2.status_code,
+      '(200 = Contents read OK; 403 = token lacks Contents permission)')
+if r2.status_code == 403:
+    raise SystemExit('Token can see the repo but lacks Contents permission (403). '
+                     'Recreate the token with Permissions -> Contents = Read and write, then re-run from cell 2.')
+print('Preflight OK — token can read web/. Proceed to cell 3.')
+'''
+
 CELL_PUSH = r'''# @title 3) Push the 3 bundle files to GitHub web/ (one commit each, auto)
 import requests
 
-API = 'https://api.github.com'
+def fail(step, resp):
+    msg = ''
+    try:
+        msg = resp.json().get('message', '')
+    except Exception:
+        pass
+    print(f'FAILED at {step}: HTTP {resp.status_code} {msg}')
+    if resp.status_code == 403:
+        print('Hint: 403 = token permission problem. Recheck: repo E- selected + Contents = Read and write.')
+    elif resp.status_code == 401:
+        print('Hint: 401 = token invalid/expired/revoked. Create a new token and re-run from cell 2.')
+    raise RuntimeError(f'{step} failed with HTTP {resp.status_code}: {msg}')
+
 for rel, local in FILES.items():
     data = local.read_bytes()
     target = 'web/' + rel
     r = requests.get(f'{API}/repos/{REPO}/contents/{target}',
                      headers=HEADERS, params={'ref': BRANCH}, timeout=60)
+    if r.status_code not in (200, 404):
+        fail('GET ' + target, r)
     body = {
         'message': f'Publish trained 369AI-10M-real bundle ({rel})',
         'content': base64.b64encode(data).decode(),
@@ -103,12 +140,13 @@ for rel, local in FILES.items():
         body['sha'] = r.json()['sha']  # update existing file
     rr = requests.put(f'{API}/repos/{REPO}/contents/{target}',
                       headers=HEADERS, json=body, timeout=180)
+    if rr.status_code not in (200, 201):
+        fail('PUT ' + target, rr)
     try:
         url = rr.json().get('commit', {}).get('html_url', '')
     except Exception:
         url = ''
     print(f'{target:32s} -> HTTP {rr.status_code}  {url}')
-    rr.raise_for_status()
 print('\nDONE — all 3 files are now on GitHub branch', BRANCH)
 print('Tell Arena: uploaded')
 '''
@@ -150,6 +188,7 @@ def main():
         md_cell(INTRO),
         code_cell(CELL_FILES),
         code_cell(CELL_TOKEN),
+        code_cell(CELL_PREFLIGHT),
         code_cell(CELL_PUSH),
         code_cell(CELL_VERIFY),
         md_cell(FALLBACK),
