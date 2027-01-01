@@ -26,3 +26,7 @@ data/basics_sft.jsonl
 .vscode/
 .idea/
 *.log
+
+data/bin_local/
+data/corpus_local.txt
+data/chat_sft_v3.jsonl

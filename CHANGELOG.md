@@ -7,6 +7,12 @@ versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
 ### Added
+- Kaggle twin of the Phase-2 notebook (`369AI_Train_Phase2_100M_Kaggle.ipynb`,
+  generator `scripts/make_kaggle_notebook_v2.py`): same +100M-token
+  conversations+English training on Kaggle's free GPU, with inputs resolved
+  from `/kaggle/input` (optional dataset with `best.pt`+`tokenizer.json`) or
+  auto-downloaded from GitHub (web bundle dequantized via
+  `scripts/dequantize_web_bundle.py`); bundle zip lands in the Output tab.
 - 369AI-10M architecture: 9,771,264-parameter decoder-only transformer
   (d_model=256, 12 layers, GQA 4Q/2KV heads, RoPE, SwiGLU, tied
   8,192-token embeddings, 2,048 context).

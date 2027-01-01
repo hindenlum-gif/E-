@@ -38,6 +38,13 @@
 > continues from the Phase-1 checkpoint with ~50M tokens of real multi-turn
 > conversations (UltraChat + OpenAssistant) and ~50M+ tokens of English
 > (more TinyStories + Gutenberg), then SFT v3. Same deal: T4 GPU → Run all → "exported".
+>
+> **Phase 2 on Kaggle:** [`369AI_Train_Phase2_100M_Kaggle.ipynb`](369AI_Train_Phase2_100M_Kaggle.ipynb)
+> is the same run on Kaggle's free GPU (Settings → GPU T4/P100 + Internet ON → Run all).
+> Starting weights auto-resolve: attach an optional private dataset with `best.pt` +
+> `tokenizer.json` from Drive for the exact Phase-1 checkpoint, or just run — it downloads
+> the deployed web bundle from GitHub and dequantizes it as the init. The finished
+> `369AI-web-bundle-v2.zip` lands in the notebook's Output tab.
 
 ## Quick start (5 minutes, CPU-friendly)
 
