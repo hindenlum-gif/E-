@@ -12,6 +12,7 @@ loss-mask aligned with them: only assistant tokens contribute loss.
 """
 from __future__ import annotations
 
+import json
 import random
 from pathlib import Path
 
@@ -60,6 +61,42 @@ def read_documents(path: Path) -> list[str]:
                 docs.append(line)
         return docs
     return [text]
+
+
+def _iter_streaming_documents(files):
+    """Yield documents lazily from *files*, holding ~one document in RAM.
+
+    Non-JSONL files are split on ``<|endoftext|>`` in 4M-char blocks, so
+    a 600 MB corpus never becomes one giant string (or, worse, one giant
+    Python list of ints — the Phase-2 tokenize step OOM-killed at exit
+    code -9 exactly that way).  JSONL files stream line by line with the
+    same ``text``-field semantics as :func:`read_documents`.
+    """
+    for path in files:
+        if path.suffix.lower() == ".jsonl":
+            with open(path, encoding="utf-8", errors="replace") as fh:
+                for line in fh:
+                    line = line.strip()
+                    if not line:
+                        continue
+                    try:
+                        obj = json.loads(line)
+                        yield str(obj.get("text", line))
+                    except json.JSONDecodeError:
+                        yield line
+            continue
+        buf = ""
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            while True:
+                chunk = fh.read(4_000_000)
+                if not chunk:
+                    break
+                buf += chunk
+                parts = buf.split("<|endoftext|>")
+                buf = parts.pop()  # incomplete tail (or final fragment)
+                yield from parts
+            if buf:
+                yield buf
 
 
 def _encode_text_chunked(tokenizer: ByteTokenizer, text: str,
@@ -121,38 +158,65 @@ def _write_token_file(ids, out_path) -> int:
     return int(arr.size)
 
 
+def _split_token_file(src_path, dst_path, start: int, count: int) -> int:
+    """Copy ``count`` uint16 tokens starting at ``start`` to a new file."""
+    dst_path = Path(dst_path)
+    dst_path.parent.mkdir(parents=True, exist_ok=True)
+    if count <= 0:
+        dst_path.write_bytes(b"")
+        return 0
+    mm = np.memmap(src_path, dtype=np.uint16, mode="r")
+    with open(dst_path, "wb") as fh:
+        pos, remaining = start, count
+        while remaining > 0:
+            step = min(remaining, 4_000_000)
+            fh.write(np.asarray(mm[pos:pos + step]).tobytes())
+            pos += step
+            remaining -= step
+    return int(count)
+
+
 def prepare_dataset(input_paths, tokenizer: ByteTokenizer, out_dir,
                     val_frac: float = 0.02, seed: int = 42):
-    """Shuffle files/docs deterministically, split, tokenize to bins.
+    """Stream-tokenize inputs to ``train.bin``/``val.bin`` (low memory).
 
-    With a single document there is nothing to split by document, so
-    the token stream itself is split (last ``val_frac`` held out) --
-    this keeps the bundled one-file smoke corpus usable end-to-end.
+    Documents are streamed from disk and tokens flushed to a temp file
+    in 1M-token batches, so corpora of hundreds of MB tokenize in
+    ~one-document of RAM (the previous all-in-memory path OOM-killed
+    Colab at 150M tokens).  The token stream is then split: the last
+    ``val_frac`` becomes ``val.bin``.
+
+    Writes ``prepare_complete.json`` (the stats dict) only after both
+    bins are complete — notebooks should key their skip-if-done check
+    on that marker, never on ``train.bin`` existence alone, so partial
+    outputs from an interrupted run are rebuilt.
     """
     rng = random.Random(seed)
     files = iter_input_files(input_paths)
     rng.shuffle(files)
-    all_docs: list[str] = []
-    for f in files:
-        all_docs.extend(read_documents(f))
-    rng.shuffle(all_docs)
     out = Path(out_dir)
-    if len(all_docs) == 1:
-        ids = _encode_text_chunked(tokenizer, all_docs[0]) + [tokenizer.eos_token_id]
-        n_val_tok = max(1, int(len(ids) * val_frac)) if len(ids) > 10 else 0
-        n_train = _write_token_file(ids[:len(ids) - n_val_tok] if n_val_tok else ids,
-                                    out / "train.bin")
-        n_val_written = _write_token_file(ids[len(ids) - n_val_tok:] if n_val_tok else [],
-                                          out / "val.bin")
-        return {"train_tokens": n_train, "val_tokens": n_val_written,
-                "train_docs": 1, "val_docs": 0, "files": len(files)}
-    n_val = max(1, int(len(all_docs) * val_frac))
-    val_docs, train_docs = all_docs[:n_val], all_docs[n_val:]
-    n_train = write_bin(train_docs, tokenizer, out / "train.bin")
-    n_val_tok = write_bin(val_docs, tokenizer, out / "val.bin")
-    return {"train_tokens": n_train, "val_tokens": n_val_tok,
-            "train_docs": len(train_docs), "val_docs": len(val_docs),
-            "files": len(files)}
+    out.mkdir(parents=True, exist_ok=True)
+    tmp_path = out / "_all_tokens.tmp.bin"
+    n_docs = 0
+
+    def docs():
+        nonlocal n_docs
+        for doc in _iter_streaming_documents(files):
+            n_docs += 1
+            yield doc
+
+    total = write_bin(docs(), tokenizer, tmp_path)
+    n_val = max(1, int(total * val_frac)) if total > 10 else 0
+    n_train = _split_token_file(tmp_path, out / "train.bin", 0, total - n_val)
+    n_val_written = _split_token_file(tmp_path, out / "val.bin", total - n_val, n_val)
+    tmp_path.unlink(missing_ok=True)
+    stats = {"train_tokens": n_train, "val_tokens": n_val_written,
+             "total_tokens": total, "docs": n_docs,
+             "train_docs": n_docs, "val_docs": 0, "files": len(files),
+             "token_stream_split": True}
+    (out / "prepare_complete.json").write_text(
+        json.dumps(stats, indent=2), encoding="utf-8")
+    return stats
 
 
 def encode_conversation(example: dict, tokenizer: ByteTokenizer,
