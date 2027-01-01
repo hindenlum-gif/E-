@@ -226,8 +226,12 @@ function sendMessage(text) {
   // yield so the "thinking" bubble paints before the blocking forward passes
   setTimeout(() => {
     try {
-      // keep the last ~6 turns of context (model context is limited)
-      const ctx = state.history.slice(-6);
+      // Send ONLY the latest user message. The current checkpoint was
+      // SFT-trained almost entirely single-turn, so with history in the
+      // prompt it parrots the previous assistant answer verbatim
+      // (verified in Node at every temperature). Multi-turn SFT (v3)
+      // removes this limitation; then restore history context here.
+      const ctx = state.history.slice(-1);
       const { text, generated } = generateTurn(ctx, 160, temperature);
       const final = text || "(The model did not produce text — try rephrasing your question.)";
       thinking.textContent = final;

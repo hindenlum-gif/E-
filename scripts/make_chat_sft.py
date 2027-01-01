@@ -436,13 +436,69 @@ def build(rng: random.Random) -> list[dict]:
         else:
             msgs.append(A(a2))
         out.append({"messages": msgs})
+    # ---- multi-turn conversations (v3) ----
+    # The 50M model was trained almost entirely single-turn, so with
+    # history in context it parrots the previous assistant answer
+    # verbatim (verified at every temperature).  These varied 2-3 turn
+    # chains teach it to answer the LATEST user message instead.
+    fact_pool = []
+    for country, cap in CAPITALS.items():
+        fact_pool.append((f"What is the capital of {country}?",
+                          f"The capital of {country} is {cap}."))
+    for term, definition in SCIENCE:
+        fact_pool.append((f"What is {term}?", definition))
+    fact_pool.extend(FACTS)
+
+    def tool_segment():
+        op = rng.choice(["+", "-", "*"])
+        a, b = rng.randint(101, 999), rng.randint(3, 99)
+        if op == "-" and b > a:
+            a, b = b, a
+        expr = f"{a}{op}{b}"
+        r = safe_calculator(expr)
+        q = rng.choice([f"What is {expr}?", f"Calculate {expr}."])
+        return [U(q),
+                A(f'<tool_call>{{"name": "calculator", "arguments": {{"expression": "{expr}"}}}}</tool_call>'),
+                {"role": "tool_result",
+                 "content": json.dumps({"name": "calculator", "result": r})},
+                A(f"The result is {r}.")]
+
+    def pair(pool):
+        q_, a_ = rng.choice(pool)
+        return [U(q_), A(a_)]
+
+    for _ in range(2600):
+        kind = rng.choice(["greet_fact", "fact_fact", "fact_joke", "joke_fact",
+                           "tool_fact", "fact_tool", "followup_capital",
+                           "greet_tool_fact"])
+        if kind == "greet_fact":
+            msgs = pair(GREETINGS) + pair(fact_pool)
+        elif kind == "fact_fact":
+            f1 = rng.choice(fact_pool)
+            f2 = rng.choice(fact_pool)
+            msgs = [U(f1[0]), A(f1[1]), U(f2[0]), A(f2[1])]
+        elif kind == "fact_joke":
+            msgs = pair(fact_pool) + [U(rng.choice(JOKE_QS)), A(rng.choice(JOKES))]
+        elif kind == "joke_fact":
+            msgs = [U(rng.choice(JOKE_QS)), A(rng.choice(JOKES))] + pair(fact_pool)
+        elif kind == "tool_fact":
+            msgs = tool_segment() + pair(fact_pool)
+        elif kind == "fact_tool":
+            msgs = pair(fact_pool) + tool_segment()
+        elif kind == "followup_capital":
+            (c1, cap1), (c2, cap2) = rng.sample(list(CAPITALS.items()), 2)
+            msgs = [U(f"What is the capital of {c1}?"), A(f"The capital of {c1} is {cap1}."),
+                    U(f"And {c2}?"), A(f"The capital of {c2} is {cap2}.")]
+        else:  # greet_tool_fact
+            msgs = pair(GREETINGS) + tool_segment() + pair(fact_pool)
+        out.append({"messages": msgs})
     rng.shuffle(out)
     return out
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--out", default="data/chat_sft_v2.jsonl")
+    ap.add_argument("--out", default="data/chat_sft_v3.jsonl")
     ap.add_argument("--count", type=int, default=0,
                     help="trim to this many examples (0 = keep all generated)")
     ap.add_argument("--seed", type=int, default=369)

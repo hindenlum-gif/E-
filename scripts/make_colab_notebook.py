@@ -233,7 +233,7 @@ print('pretraining done:', sorted(p.name for p in pretrain_out.glob('*.pt')))
 """
 
 SFT = """# @title 9) SFT — teach chat manners (greetings, jokes, facts) + calculator tool use
-sft_data = WORK/'data/chat_sft_v2.jsonl'
+sft_data = WORK/'data/chat_sft_v3.jsonl'  # v3 adds 2,600 multi-turn conversations
 if not sft_data.exists():
     run([PY, REPO/'scripts/make_chat_sft.py', '--out', sft_data])
 sft_out = WORK/'checkpoints/sft'
