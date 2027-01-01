@@ -1,0 +1,20 @@
+369AI
+Copyright 2027 369AI contributors
+
+This project is licensed under the Apache License, Version 2.0.
+See the LICENSE file for the full text.
+
+Attribution in derivative works should include:
+
+  "369AI (github.com/hindenlum-gif/E-) — licensed under Apache-2.0"
+
+Third-party components retain their own licenses:
+  * PyTorch (BSD-style license) — used for training only, not bundled.
+  * NumPy (BSD-3-Clause) — used by the reference implementation.
+  * The sample corpus in data/sample_corpus.txt and the example
+    trajectories in data/agentic_examples.jsonl are original works
+    written for this project and are covered by Apache-2.0.
+
+Training data you add yourself is governed by the licenses of its
+source datasets. Do not redistribute a trained checkpoint without
+checking that your training data permits it.

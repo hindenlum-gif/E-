@@ -1,0 +1,6 @@
+.git
+checkpoints
+data/bin
+__pycache__
+*.py[cod]
+.venv

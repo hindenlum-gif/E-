@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use 369AI in your research, please cite it as below."
+title: "369AI: a ~9.8M-parameter language model for the browser"
+version: 0.1.0
+date-released: 2027-01-01
+url: "https://github.com/hindenlum-gif/E-"
+repository-code: "https://github.com/hindenlum-gif/E-"
+license: Apache-2.0
+authors:
+  - name: "369AI contributors"
+    affiliation: "hindenlum-gif"
+abstract: >-
+  369AI is an Apache-2.0 decoder-only transformer with 9,771,264 unique
+  parameters (256-wide, 12 layers, grouped-query attention, RoPE,
+  SwiGLU, tied 8,192-token byte-level BPE embeddings). It is designed
+  to be pretrained on modest hardware, fine-tuned for tool-calling
+  agent behaviour, quantized to ~5 MB (int4), and run entirely in a
+  web browser with a dependency-free JavaScript engine.
+keywords:
+  - language-model
+  - small-model
+  - browser-inference
+  - quantization
+  - agents

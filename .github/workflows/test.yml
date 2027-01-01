@@ -1,0 +1,71 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install (CPU torch for the model parity test)
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+
+  js-parity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install numpy only (no torch needed for this path)
+        run: pip install -e .
+      - name: Build tiny fixture
+        run: python tests/make_fixture.py --out /tmp/369ai-fixture
+      - name: JS <-> NumPy parity
+        run: node tests/js_parity.mjs /tmp/369ai-fixture
+
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install CPU torch
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - name: Tokenizer + data + 30-step pretrain + export (CPU smoke)
+        run: |
+          python scripts/train_tokenizer.py --input data/sample_corpus.txt \
+              --vocab-size 512 --out /tmp/tok.json
+          python scripts/prepare_data.py --input data/sample_corpus.txt \
+              --tokenizer /tmp/tok.json --out /tmp/bin
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          cfg = json.loads(Path("configs/369ai-10m.json").read_text())
+          tok = json.loads(Path("/tmp/tok.json").read_text())
+          cfg["vocab_size"] = tok["vocab_size"]
+          Path("/tmp/cfg.json").write_text(json.dumps(cfg))
+          PY
+          python scripts/train.py --config /tmp/cfg.json --tokenizer /tmp/tok.json \
+              --data-dir /tmp/bin --batch-size 4 --seq-len 128 --max-steps 30 \
+              --eval-every 30 --device cpu --out /tmp/ckpt
+          python scripts/export_web.py --checkpoint /tmp/ckpt/last.pt \
+              --tokenizer /tmp/tok.json --out /tmp/webmodel --bits 4 --trained
+          test -s /tmp/webmodel/weights.bin && echo "smoke export OK"

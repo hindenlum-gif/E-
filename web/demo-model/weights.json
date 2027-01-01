@@ -1,0 +1,1356 @@
+{
+  "format": "369ai-web-v1",
+  "quant_bits": 4,
+  "config": {
+    "name": "369AI-10M-demo-random",
+    "vocab_size": 4096,
+    "d_model": 256,
+    "n_layer": 12,
+    "n_head": 4,
+    "n_kv_head": 2,
+    "ffn_dim": 576,
+    "max_seq_len": 2048,
+    "rope_theta": 10000.0,
+    "norm_eps": 1e-05,
+    "dropout": 0.0,
+    "tie_embeddings": true
+  },
+  "tokenizer": "../tokenizer/tokenizer.json",
+  "total_params": 8722688,
+  "canonical_params": 8722688,
+  "file_size_bytes": 4504576,
+  "trained": false,
+  "notes": "Randomly initialised demo weights (seed 369). Output will be gibberish until you pretrain + SFT. Replace with scripts/export_web.py --trained after training.",
+  "tensors": [
+    {
+      "name": "token_embedding.weight",
+      "shape": [
+        4096,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 0,
+      "nbytes": 524288,
+      "rows": 4096,
+      "scale_offset": 524288,
+      "scale_nbytes": 16384
+    },
+    {
+      "name": "layers.0.input_layernorm.weight",
+      "shape": [
+        256
+      ],
+      "dtype": "fp32",
+      "offset": 540672,
+      "nbytes": 1024
+    },
+    {
+      "name": "layers.0.attn.q_proj.weight",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 541696,
+      "nbytes": 32768,
+      "rows": 256,
+      "scale_offset": 574464,
+      "scale_nbytes": 1024
+    },
+    {
+      "name": "layers.0.attn.k_proj.weight",
+      "shape": [
+        128,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 575488,
+      "nbytes": 16384,
+      "rows": 128,
+      "scale_offset": 591872,
+      "scale_nbytes": 512
+    },
+    {
+      "name": "layers.0.attn.v_proj.weight",
+      "shape": [
+        128,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 592384,
+      "nbytes": 16384,
+      "rows": 128,
+      "scale_offset": 608768,
+      "scale_nbytes": 512
+    },
+    {
+      "name": "layers.0.attn.o_proj.weight",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 609280,
+      "nbytes": 32768,
+      "rows": 256,
+      "scale_offset": 642048,
+      "scale_nbytes": 1024
+    },
+    {
+      "name": "layers.0.post_attn_layernorm.weight",
+      "shape": [
+        256
+      ],
+      "dtype": "fp32",
+      "offset": 643072,
+      "nbytes": 1024
+    },
+    {
+      "name": "layers.0.mlp.gate_proj.weight",
+      "shape": [
+        576,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 644096,
+      "nbytes": 73728,
+      "rows": 576,
+      "scale_offset": 717824,
+      "scale_nbytes": 2304
+    },
+    {
+      "name": "layers.0.mlp.up_proj.weight",
+      "shape": [
+        576,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 720128,
+      "nbytes": 73728,
+      "rows": 576,
+      "scale_offset": 793856,
+      "scale_nbytes": 2304
+    },
+    {
+      "name": "layers.0.mlp.down_proj.weight",
+      "shape": [
+        256,
+        576
+      ],
+      "dtype": "int4",
+      "offset": 796160,
+      "nbytes": 73728,
+      "rows": 256,
+      "scale_offset": 869888,
+      "scale_nbytes": 1024
+    },
+    {
+      "name": "layers.1.input_layernorm.weight",
+      "shape": [
+        256
+      ],
+      "dtype": "fp32",
+      "offset": 870912,
+      "nbytes": 1024
+    },
+    {
+      "name": "layers.1.attn.q_proj.weight",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 871936,
+      "nbytes": 32768,
+      "rows": 256,
+      "scale_offset": 904704,
+      "scale_nbytes": 1024
+    },
+    {
+      "name": "layers.1.attn.k_proj.weight",
+      "shape": [
+        128,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 905728,
+      "nbytes": 16384,
+      "rows": 128,
+      "scale_offset": 922112,
+      "scale_nbytes": 512
+    },
+    {
+      "name": "layers.1.attn.v_proj.weight",
+      "shape": [
+        128,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 922624,
+      "nbytes": 16384,
+      "rows": 128,
+      "scale_offset": 939008,
+      "scale_nbytes": 512
+    },
+    {
+      "name": "layers.1.attn.o_proj.weight",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 939520,
+      "nbytes": 32768,
+      "rows": 256,
+      "scale_offset": 972288,
+      "scale_nbytes": 1024
+    },
+    {
+      "name": "layers.1.post_attn_layernorm.weight",
+      "shape": [
+        256
+      ],
+      "dtype": "fp32",
+      "offset": 973312,
+      "nbytes": 1024
+    },
+    {
+      "name": "layers.1.mlp.gate_proj.weight",
+      "shape": [
+        576,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 974336,
+      "nbytes": 73728,
+      "rows": 576,
+      "scale_offset": 1048064,
+      "scale_nbytes": 2304
+    },
+    {
+      "name": "layers.1.mlp.up_proj.weight",
+      "shape": [
+        576,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 1050368,
+      "nbytes": 73728,
+      "rows": 576,
+      "scale_offset": 1124096,
+      "scale_nbytes": 2304
+    },
+    {
+      "name": "layers.1.mlp.down_proj.weight",
+      "shape": [
+        256,
+        576
+      ],
+      "dtype": "int4",
+      "offset": 1126400,
+      "nbytes": 73728,
+      "rows": 256,
+      "scale_offset": 1200128,
+      "scale_nbytes": 1024
+    },
+    {
+      "name": "layers.2.input_layernorm.weight",
+      "shape": [
+        256
+      ],
+      "dtype": "fp32",
+      "offset": 1201152,
+      "nbytes": 1024
+    },
+    {
+      "name": "layers.2.attn.q_proj.weight",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 1202176,
+      "nbytes": 32768,
+      "rows": 256,
+      "scale_offset": 1234944,
+      "scale_nbytes": 1024
+    },
+    {
+      "name": "layers.2.attn.k_proj.weight",
+      "shape": [
+        128,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 1235968,
+      "nbytes": 16384,
+      "rows": 128,
+      "scale_offset": 1252352,
+      "scale_nbytes": 512
+    },
+    {
+      "name": "layers.2.attn.v_proj.weight",
+      "shape": [
+        128,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 1252864,
+      "nbytes": 16384,
+      "rows": 128,
+      "scale_offset": 1269248,
+      "scale_nbytes": 512
+    },
+    {
+      "name": "layers.2.attn.o_proj.weight",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 1269760,
+      "nbytes": 32768,
+      "rows": 256,
+      "scale_offset": 1302528,
+      "scale_nbytes": 1024
+    },
+    {
+      "name": "layers.2.post_attn_layernorm.weight",
+      "shape": [
+        256
+      ],
+      "dtype": "fp32",
+      "offset": 1303552,
+      "nbytes": 1024
+    },
+    {
+      "name": "layers.2.mlp.gate_proj.weight",
+      "shape": [
+        576,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 1304576,
+      "nbytes": 73728,
+      "rows": 576,
+      "scale_offset": 1378304,
+      "scale_nbytes": 2304
+    },
+    {
+      "name": "layers.2.mlp.up_proj.weight",
+      "shape": [
+        576,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 1380608,
+      "nbytes": 73728,
+      "rows": 576,
+      "scale_offset": 1454336,
+      "scale_nbytes": 2304
+    },
+    {
+      "name": "layers.2.mlp.down_proj.weight",
+      "shape": [
+        256,
+        576
+      ],
+      "dtype": "int4",
+      "offset": 1456640,
+      "nbytes": 73728,
+      "rows": 256,
+      "scale_offset": 1530368,
+      "scale_nbytes": 1024
+    },
+    {
+      "name": "layers.3.input_layernorm.weight",
+      "shape": [
+        256
+      ],
+      "dtype": "fp32",
+      "offset": 1531392,
+      "nbytes": 1024
+    },
+    {
+      "name": "layers.3.attn.q_proj.weight",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 1532416,
+      "nbytes": 32768,
+      "rows": 256,
+      "scale_offset": 1565184,
+      "scale_nbytes": 1024
+    },
+    {
+      "name": "layers.3.attn.k_proj.weight",
+      "shape": [
+        128,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 1566208,
+      "nbytes": 16384,
+      "rows": 128,
+      "scale_offset": 1582592,
+      "scale_nbytes": 512
+    },
+    {
+      "name": "layers.3.attn.v_proj.weight",
+      "shape": [
+        128,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 1583104,
+      "nbytes": 16384,
+      "rows": 128,
+      "scale_offset": 1599488,
+      "scale_nbytes": 512
+    },
+    {
+      "name": "layers.3.attn.o_proj.weight",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 1600000,
+      "nbytes": 32768,
+      "rows": 256,
+      "scale_offset": 1632768,
+      "scale_nbytes": 1024
+    },
+    {
+      "name": "layers.3.post_attn_layernorm.weight",
+      "shape": [
+        256
+      ],
+      "dtype": "fp32",
+      "offset": 1633792,
+      "nbytes": 1024
+    },
+    {
+      "name": "layers.3.mlp.gate_proj.weight",
+      "shape": [
+        576,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 1634816,
+      "nbytes": 73728,
+      "rows": 576,
+      "scale_offset": 1708544,
+      "scale_nbytes": 2304
+    },
+    {
+      "name": "layers.3.mlp.up_proj.weight",
+      "shape": [
+        576,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 1710848,
+      "nbytes": 73728,
+      "rows": 576,
+      "scale_offset": 1784576,
+      "scale_nbytes": 2304
+    },
+    {
+      "name": "layers.3.mlp.down_proj.weight",
+      "shape": [
+        256,
+        576
+      ],
+      "dtype": "int4",
+      "offset": 1786880,
+      "nbytes": 73728,
+      "rows": 256,
+      "scale_offset": 1860608,
+      "scale_nbytes": 1024
+    },
+    {
+      "name": "layers.4.input_layernorm.weight",
+      "shape": [
+        256
+      ],
+      "dtype": "fp32",
+      "offset": 1861632,
+      "nbytes": 1024
+    },
+    {
+      "name": "layers.4.attn.q_proj.weight",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 1862656,
+      "nbytes": 32768,
+      "rows": 256,
+      "scale_offset": 1895424,
+      "scale_nbytes": 1024
+    },
+    {
+      "name": "layers.4.attn.k_proj.weight",
+      "shape": [
+        128,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 1896448,
+      "nbytes": 16384,
+      "rows": 128,
+      "scale_offset": 1912832,
+      "scale_nbytes": 512
+    },
+    {
+      "name": "layers.4.attn.v_proj.weight",
+      "shape": [
+        128,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 1913344,
+      "nbytes": 16384,
+      "rows": 128,
+      "scale_offset": 1929728,
+      "scale_nbytes": 512
+    },
+    {
+      "name": "layers.4.attn.o_proj.weight",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 1930240,
+      "nbytes": 32768,
+      "rows": 256,
+      "scale_offset": 1963008,
+      "scale_nbytes": 1024
+    },
+    {
+      "name": "layers.4.post_attn_layernorm.weight",
+      "shape": [
+        256
+      ],
+      "dtype": "fp32",
+      "offset": 1964032,
+      "nbytes": 1024
+    },
+    {
+      "name": "layers.4.mlp.gate_proj.weight",
+      "shape": [
+        576,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 1965056,
+      "nbytes": 73728,
+      "rows": 576,
+      "scale_offset": 2038784,
+      "scale_nbytes": 2304
+    },
+    {
+      "name": "layers.4.mlp.up_proj.weight",
+      "shape": [
+        576,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 2041088,
+      "nbytes": 73728,
+      "rows": 576,
+      "scale_offset": 2114816,
+      "scale_nbytes": 2304
+    },
+    {
+      "name": "layers.4.mlp.down_proj.weight",
+      "shape": [
+        256,
+        576
+      ],
+      "dtype": "int4",
+      "offset": 2117120,
+      "nbytes": 73728,
+      "rows": 256,
+      "scale_offset": 2190848,
+      "scale_nbytes": 1024
+    },
+    {
+      "name": "layers.5.input_layernorm.weight",
+      "shape": [
+        256
+      ],
+      "dtype": "fp32",
+      "offset": 2191872,
+      "nbytes": 1024
+    },
+    {
+      "name": "layers.5.attn.q_proj.weight",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 2192896,
+      "nbytes": 32768,
+      "rows": 256,
+      "scale_offset": 2225664,
+      "scale_nbytes": 1024
+    },
+    {
+      "name": "layers.5.attn.k_proj.weight",
+      "shape": [
+        128,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 2226688,
+      "nbytes": 16384,
+      "rows": 128,
+      "scale_offset": 2243072,
+      "scale_nbytes": 512
+    },
+    {
+      "name": "layers.5.attn.v_proj.weight",
+      "shape": [
+        128,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 2243584,
+      "nbytes": 16384,
+      "rows": 128,
+      "scale_offset": 2259968,
+      "scale_nbytes": 512
+    },
+    {
+      "name": "layers.5.attn.o_proj.weight",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 2260480,
+      "nbytes": 32768,
+      "rows": 256,
+      "scale_offset": 2293248,
+      "scale_nbytes": 1024
+    },
+    {
+      "name": "layers.5.post_attn_layernorm.weight",
+      "shape": [
+        256
+      ],
+      "dtype": "fp32",
+      "offset": 2294272,
+      "nbytes": 1024
+    },
+    {
+      "name": "layers.5.mlp.gate_proj.weight",
+      "shape": [
+        576,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 2295296,
+      "nbytes": 73728,
+      "rows": 576,
+      "scale_offset": 2369024,
+      "scale_nbytes": 2304
+    },
+    {
+      "name": "layers.5.mlp.up_proj.weight",
+      "shape": [
+        576,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 2371328,
+      "nbytes": 73728,
+      "rows": 576,
+      "scale_offset": 2445056,
+      "scale_nbytes": 2304
+    },
+    {
+      "name": "layers.5.mlp.down_proj.weight",
+      "shape": [
+        256,
+        576
+      ],
+      "dtype": "int4",
+      "offset": 2447360,
+      "nbytes": 73728,
+      "rows": 256,
+      "scale_offset": 2521088,
+      "scale_nbytes": 1024
+    },
+    {
+      "name": "layers.6.input_layernorm.weight",
+      "shape": [
+        256
+      ],
+      "dtype": "fp32",
+      "offset": 2522112,
+      "nbytes": 1024
+    },
+    {
+      "name": "layers.6.attn.q_proj.weight",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 2523136,
+      "nbytes": 32768,
+      "rows": 256,
+      "scale_offset": 2555904,
+      "scale_nbytes": 1024
+    },
+    {
+      "name": "layers.6.attn.k_proj.weight",
+      "shape": [
+        128,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 2556928,
+      "nbytes": 16384,
+      "rows": 128,
+      "scale_offset": 2573312,
+      "scale_nbytes": 512
+    },
+    {
+      "name": "layers.6.attn.v_proj.weight",
+      "shape": [
+        128,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 2573824,
+      "nbytes": 16384,
+      "rows": 128,
+      "scale_offset": 2590208,
+      "scale_nbytes": 512
+    },
+    {
+      "name": "layers.6.attn.o_proj.weight",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 2590720,
+      "nbytes": 32768,
+      "rows": 256,
+      "scale_offset": 2623488,
+      "scale_nbytes": 1024
+    },
+    {
+      "name": "layers.6.post_attn_layernorm.weight",
+      "shape": [
+        256
+      ],
+      "dtype": "fp32",
+      "offset": 2624512,
+      "nbytes": 1024
+    },
+    {
+      "name": "layers.6.mlp.gate_proj.weight",
+      "shape": [
+        576,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 2625536,
+      "nbytes": 73728,
+      "rows": 576,
+      "scale_offset": 2699264,
+      "scale_nbytes": 2304
+    },
+    {
+      "name": "layers.6.mlp.up_proj.weight",
+      "shape": [
+        576,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 2701568,
+      "nbytes": 73728,
+      "rows": 576,
+      "scale_offset": 2775296,
+      "scale_nbytes": 2304
+    },
+    {
+      "name": "layers.6.mlp.down_proj.weight",
+      "shape": [
+        256,
+        576
+      ],
+      "dtype": "int4",
+      "offset": 2777600,
+      "nbytes": 73728,
+      "rows": 256,
+      "scale_offset": 2851328,
+      "scale_nbytes": 1024
+    },
+    {
+      "name": "layers.7.input_layernorm.weight",
+      "shape": [
+        256
+      ],
+      "dtype": "fp32",
+      "offset": 2852352,
+      "nbytes": 1024
+    },
+    {
+      "name": "layers.7.attn.q_proj.weight",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 2853376,
+      "nbytes": 32768,
+      "rows": 256,
+      "scale_offset": 2886144,
+      "scale_nbytes": 1024
+    },
+    {
+      "name": "layers.7.attn.k_proj.weight",
+      "shape": [
+        128,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 2887168,
+      "nbytes": 16384,
+      "rows": 128,
+      "scale_offset": 2903552,
+      "scale_nbytes": 512
+    },
+    {
+      "name": "layers.7.attn.v_proj.weight",
+      "shape": [
+        128,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 2904064,
+      "nbytes": 16384,
+      "rows": 128,
+      "scale_offset": 2920448,
+      "scale_nbytes": 512
+    },
+    {
+      "name": "layers.7.attn.o_proj.weight",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 2920960,
+      "nbytes": 32768,
+      "rows": 256,
+      "scale_offset": 2953728,
+      "scale_nbytes": 1024
+    },
+    {
+      "name": "layers.7.post_attn_layernorm.weight",
+      "shape": [
+        256
+      ],
+      "dtype": "fp32",
+      "offset": 2954752,
+      "nbytes": 1024
+    },
+    {
+      "name": "layers.7.mlp.gate_proj.weight",
+      "shape": [
+        576,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 2955776,
+      "nbytes": 73728,
+      "rows": 576,
+      "scale_offset": 3029504,
+      "scale_nbytes": 2304
+    },
+    {
+      "name": "layers.7.mlp.up_proj.weight",
+      "shape": [
+        576,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 3031808,
+      "nbytes": 73728,
+      "rows": 576,
+      "scale_offset": 3105536,
+      "scale_nbytes": 2304
+    },
+    {
+      "name": "layers.7.mlp.down_proj.weight",
+      "shape": [
+        256,
+        576
+      ],
+      "dtype": "int4",
+      "offset": 3107840,
+      "nbytes": 73728,
+      "rows": 256,
+      "scale_offset": 3181568,
+      "scale_nbytes": 1024
+    },
+    {
+      "name": "layers.8.input_layernorm.weight",
+      "shape": [
+        256
+      ],
+      "dtype": "fp32",
+      "offset": 3182592,
+      "nbytes": 1024
+    },
+    {
+      "name": "layers.8.attn.q_proj.weight",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 3183616,
+      "nbytes": 32768,
+      "rows": 256,
+      "scale_offset": 3216384,
+      "scale_nbytes": 1024
+    },
+    {
+      "name": "layers.8.attn.k_proj.weight",
+      "shape": [
+        128,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 3217408,
+      "nbytes": 16384,
+      "rows": 128,
+      "scale_offset": 3233792,
+      "scale_nbytes": 512
+    },
+    {
+      "name": "layers.8.attn.v_proj.weight",
+      "shape": [
+        128,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 3234304,
+      "nbytes": 16384,
+      "rows": 128,
+      "scale_offset": 3250688,
+      "scale_nbytes": 512
+    },
+    {
+      "name": "layers.8.attn.o_proj.weight",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 3251200,
+      "nbytes": 32768,
+      "rows": 256,
+      "scale_offset": 3283968,
+      "scale_nbytes": 1024
+    },
+    {
+      "name": "layers.8.post_attn_layernorm.weight",
+      "shape": [
+        256
+      ],
+      "dtype": "fp32",
+      "offset": 3284992,
+      "nbytes": 1024
+    },
+    {
+      "name": "layers.8.mlp.gate_proj.weight",
+      "shape": [
+        576,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 3286016,
+      "nbytes": 73728,
+      "rows": 576,
+      "scale_offset": 3359744,
+      "scale_nbytes": 2304
+    },
+    {
+      "name": "layers.8.mlp.up_proj.weight",
+      "shape": [
+        576,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 3362048,
+      "nbytes": 73728,
+      "rows": 576,
+      "scale_offset": 3435776,
+      "scale_nbytes": 2304
+    },
+    {
+      "name": "layers.8.mlp.down_proj.weight",
+      "shape": [
+        256,
+        576
+      ],
+      "dtype": "int4",
+      "offset": 3438080,
+      "nbytes": 73728,
+      "rows": 256,
+      "scale_offset": 3511808,
+      "scale_nbytes": 1024
+    },
+    {
+      "name": "layers.9.input_layernorm.weight",
+      "shape": [
+        256
+      ],
+      "dtype": "fp32",
+      "offset": 3512832,
+      "nbytes": 1024
+    },
+    {
+      "name": "layers.9.attn.q_proj.weight",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 3513856,
+      "nbytes": 32768,
+      "rows": 256,
+      "scale_offset": 3546624,
+      "scale_nbytes": 1024
+    },
+    {
+      "name": "layers.9.attn.k_proj.weight",
+      "shape": [
+        128,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 3547648,
+      "nbytes": 16384,
+      "rows": 128,
+      "scale_offset": 3564032,
+      "scale_nbytes": 512
+    },
+    {
+      "name": "layers.9.attn.v_proj.weight",
+      "shape": [
+        128,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 3564544,
+      "nbytes": 16384,
+      "rows": 128,
+      "scale_offset": 3580928,
+      "scale_nbytes": 512
+    },
+    {
+      "name": "layers.9.attn.o_proj.weight",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 3581440,
+      "nbytes": 32768,
+      "rows": 256,
+      "scale_offset": 3614208,
+      "scale_nbytes": 1024
+    },
+    {
+      "name": "layers.9.post_attn_layernorm.weight",
+      "shape": [
+        256
+      ],
+      "dtype": "fp32",
+      "offset": 3615232,
+      "nbytes": 1024
+    },
+    {
+      "name": "layers.9.mlp.gate_proj.weight",
+      "shape": [
+        576,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 3616256,
+      "nbytes": 73728,
+      "rows": 576,
+      "scale_offset": 3689984,
+      "scale_nbytes": 2304
+    },
+    {
+      "name": "layers.9.mlp.up_proj.weight",
+      "shape": [
+        576,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 3692288,
+      "nbytes": 73728,
+      "rows": 576,
+      "scale_offset": 3766016,
+      "scale_nbytes": 2304
+    },
+    {
+      "name": "layers.9.mlp.down_proj.weight",
+      "shape": [
+        256,
+        576
+      ],
+      "dtype": "int4",
+      "offset": 3768320,
+      "nbytes": 73728,
+      "rows": 256,
+      "scale_offset": 3842048,
+      "scale_nbytes": 1024
+    },
+    {
+      "name": "layers.10.input_layernorm.weight",
+      "shape": [
+        256
+      ],
+      "dtype": "fp32",
+      "offset": 3843072,
+      "nbytes": 1024
+    },
+    {
+      "name": "layers.10.attn.q_proj.weight",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 3844096,
+      "nbytes": 32768,
+      "rows": 256,
+      "scale_offset": 3876864,
+      "scale_nbytes": 1024
+    },
+    {
+      "name": "layers.10.attn.k_proj.weight",
+      "shape": [
+        128,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 3877888,
+      "nbytes": 16384,
+      "rows": 128,
+      "scale_offset": 3894272,
+      "scale_nbytes": 512
+    },
+    {
+      "name": "layers.10.attn.v_proj.weight",
+      "shape": [
+        128,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 3894784,
+      "nbytes": 16384,
+      "rows": 128,
+      "scale_offset": 3911168,
+      "scale_nbytes": 512
+    },
+    {
+      "name": "layers.10.attn.o_proj.weight",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 3911680,
+      "nbytes": 32768,
+      "rows": 256,
+      "scale_offset": 3944448,
+      "scale_nbytes": 1024
+    },
+    {
+      "name": "layers.10.post_attn_layernorm.weight",
+      "shape": [
+        256
+      ],
+      "dtype": "fp32",
+      "offset": 3945472,
+      "nbytes": 1024
+    },
+    {
+      "name": "layers.10.mlp.gate_proj.weight",
+      "shape": [
+        576,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 3946496,
+      "nbytes": 73728,
+      "rows": 576,
+      "scale_offset": 4020224,
+      "scale_nbytes": 2304
+    },
+    {
+      "name": "layers.10.mlp.up_proj.weight",
+      "shape": [
+        576,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 4022528,
+      "nbytes": 73728,
+      "rows": 576,
+      "scale_offset": 4096256,
+      "scale_nbytes": 2304
+    },
+    {
+      "name": "layers.10.mlp.down_proj.weight",
+      "shape": [
+        256,
+        576
+      ],
+      "dtype": "int4",
+      "offset": 4098560,
+      "nbytes": 73728,
+      "rows": 256,
+      "scale_offset": 4172288,
+      "scale_nbytes": 1024
+    },
+    {
+      "name": "layers.11.input_layernorm.weight",
+      "shape": [
+        256
+      ],
+      "dtype": "fp32",
+      "offset": 4173312,
+      "nbytes": 1024
+    },
+    {
+      "name": "layers.11.attn.q_proj.weight",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 4174336,
+      "nbytes": 32768,
+      "rows": 256,
+      "scale_offset": 4207104,
+      "scale_nbytes": 1024
+    },
+    {
+      "name": "layers.11.attn.k_proj.weight",
+      "shape": [
+        128,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 4208128,
+      "nbytes": 16384,
+      "rows": 128,
+      "scale_offset": 4224512,
+      "scale_nbytes": 512
+    },
+    {
+      "name": "layers.11.attn.v_proj.weight",
+      "shape": [
+        128,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 4225024,
+      "nbytes": 16384,
+      "rows": 128,
+      "scale_offset": 4241408,
+      "scale_nbytes": 512
+    },
+    {
+      "name": "layers.11.attn.o_proj.weight",
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 4241920,
+      "nbytes": 32768,
+      "rows": 256,
+      "scale_offset": 4274688,
+      "scale_nbytes": 1024
+    },
+    {
+      "name": "layers.11.post_attn_layernorm.weight",
+      "shape": [
+        256
+      ],
+      "dtype": "fp32",
+      "offset": 4275712,
+      "nbytes": 1024
+    },
+    {
+      "name": "layers.11.mlp.gate_proj.weight",
+      "shape": [
+        576,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 4276736,
+      "nbytes": 73728,
+      "rows": 576,
+      "scale_offset": 4350464,
+      "scale_nbytes": 2304
+    },
+    {
+      "name": "layers.11.mlp.up_proj.weight",
+      "shape": [
+        576,
+        256
+      ],
+      "dtype": "int4",
+      "offset": 4352768,
+      "nbytes": 73728,
+      "rows": 576,
+      "scale_offset": 4426496,
+      "scale_nbytes": 2304
+    },
+    {
+      "name": "layers.11.mlp.down_proj.weight",
+      "shape": [
+        256,
+        576
+      ],
+      "dtype": "int4",
+      "offset": 4428800,
+      "nbytes": 73728,
+      "rows": 256,
+      "scale_offset": 4502528,
+      "scale_nbytes": 1024
+    },
+    {
+      "name": "final_layernorm.weight",
+      "shape": [
+        256
+      ],
+      "dtype": "fp32",
+      "offset": 4503552,
+      "nbytes": 1024
+    }
+  ]
+}

@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>369AI — a 10M-parameter LLM that runs in your browser</title>
+<meta name="description" content="369AI is a ~9.8M parameter language model: trainable in PyTorch, exportable to a ~5 MB int4 bundle, and runnable entirely in the browser — no GPU, no server.">
+<style>
+  :root{
+    --bg:#070b16; --panel:#0e1626; --panel2:#111c31; --line:#22345c;
+    --ink:#e8eefc; --muted:#93a5c9; --accent:#6ee7ff; --accent2:#a78bfa;
+    --good:#4ade80; --warn:#fbbf24; --bad:#f87171; --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:ui-sans-system,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:radial-gradient(1100px 600px at 15% -10%,#16264d 0%,var(--bg) 55%) fixed,var(--bg);
+    color:var(--ink);line-height:1.55}
+  a{color:var(--accent)}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px 64px}
+  header.nav{display:flex;align-items:center;gap:14px;padding:18px 0;flex-wrap:wrap}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;letter-spacing:.02em}
+  .dots{display:grid;grid-template-columns:repeat(3,7px);gap:3px}
+  .dots i{width:7px;height:7px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+  .nav nav{margin-left:auto;display:flex;gap:18px;font-size:14px}
+  .nav nav a{color:var(--muted);text-decoration:none}
+  .nav nav a:hover{color:var(--ink)}
+  .hero{padding:38px 0 8px;text-align:left}
+  .hero h1{font-size:clamp(34px,6vw,58px);line-height:1.05;margin:0 0 14px;
+    background:linear-gradient(90deg,var(--ink),var(--accent) 60%,var(--accent2));
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p.lede{font-size:18px;color:var(--muted);max-width:760px;margin:0 0 20px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+  .chip{background:var(--panel2);border:1px solid var(--line);border-radius:999px;
+    padding:5px 13px;font-size:13px;color:var(--ink)}
+  .chip b{color:var(--accent)}
+  .cta{display:flex;gap:12px;flex-wrap:wrap}
+  button{font:inherit;font-weight:600;border-radius:12px;border:1px solid var(--line);
+    background:var(--panel2);color:var(--ink);padding:10px 18px;cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  button.primary{background:linear-gradient(90deg,#0e7490,#6d28d9);border-color:transparent;color:#fff}
+  button:disabled{opacity:.45;cursor:wait}
+  section{margin-top:38px}
+  h2{font-size:24px;margin:0 0 6px}
+  .sub{color:var(--muted);margin:0 0 16px;max-width:780px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media (max-width:820px){.grid{grid-template-columns:1fr}}
+  .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
+    border-radius:var(--radius);padding:20px}
+  .card h3{margin:0 0 10px;font-size:17px}
+  label{font-size:13px;color:var(--muted);display:block;margin:12px 0 5px}
+  textarea,input[type=text],select{width:100%;background:#0a1222;color:var(--ink);
+    border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:14px}
+  textarea{min-height:84px;resize:vertical}
+  input[type=number]{width:110px;background:#0a1222;color:var(--ink);border:1px solid var(--line);
+    border-radius:10px;padding:8px;font:inherit}
+  input[type=range]{width:100%}
+  input[type=file]{width:100%;font-size:13px;color:var(--muted)}
+  .row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+  .row>*{flex:0 0 auto}
+  .grow{flex:1 1 auto!important}
+  .status{font-size:13px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:#0a1222}
+  .status.ok{border-color:#14532d;color:var(--good)}
+  .status.warn{border-color:#713f12;color:var(--warn)}
+  .status.err{border-color:#7f1d1d;color:var(--bad)}
+  .badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;padding:2px 8px;
+    border-radius:999px;border:1px solid var(--line);vertical-align:middle}
+  .badge.warn{color:var(--warn);border-color:#713f12}
+  .badge.ok{color:var(--good);border-color:#14532d}
+  pre.output{white-space:pre-wrap;word-break:break-word;background:#0a1222;border:1px solid var(--line);
+    border-radius:10px;padding:14px;min-height:110px;font-size:14px;margin:12px 0 0}
+  pre.code{background:#0a1222;border:1px solid var(--line);border-radius:10px;padding:14px;
+    overflow-x:auto;font-size:13px;margin:0}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left}
+  th{color:var(--muted);font-weight:600}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .ids{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;max-height:150px;overflow:auto}
+  .ids span{background:#0a1222;border:1px solid var(--line);border-radius:8px;padding:2px 8px;
+    font-size:12px;font-family:ui-monospace,monospace}
+  .muted{color:var(--muted);font-size:13px}
+  .statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+  .stat{background:#0a1222;border:1px solid var(--line);border-radius:12px;padding:12px}
+  .stat b{display:block;font-size:20px}
+  .stat span{font-size:12px;color:var(--muted)}
+  footer{margin-top:48px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="nav">
+    <div class="logo"><span class="dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>369AI</div>
+    <nav>
+      <a href="#playground">Playground</a><a href="#architecture">Architecture</a>
+      <a href="#agent">Agent mode</a><a href="#train">Train it</a>
+      <a href="../README.md">README</a>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <h1>A 10M-parameter LLM that runs in your browser.</h1>
+    <p class="lede">369AI is a small decoder-only transformer designed from scratch to be
+      <b>trainable on modest hardware</b>, <b>compressible to ~5&nbsp;MB</b>, and <b>structured for
+      tool-using agents</b>. No GPU server, no API key — the weights load into this tab and
+      inference runs locally in pure JavaScript.</p>
+    <div class="chips">
+      <span class="chip"><b>9,771,264</b> params</span>
+      <span class="chip"><b>~5 MB</b> int4 bundle</span>
+      <span class="chip"><b>8,192</b>-token byte BPE</span>
+      <span class="chip"><b>2,048</b> context</span>
+      <span class="chip">Apache-2.0</span>
+      <span class="chip">GQA · RoPE · SwiGLU</span>
+    </div>
+    <div class="cta">
+      <button class="primary" onclick="document.getElementById('playground').scrollIntoView()">Open the playground ↓</button>
+      <button onclick="document.getElementById('train').scrollIntoView()">How training works</button>
+    </div>
+  </div>
+
+  <section id="playground">
+    <h2>Playground</h2>
+    <p class="sub">Load the bundled demo model (or your own exported weights), then generate.
+      The bundled demo is <b>randomly initialised</b> — it proves the full pipeline works in the
+      browser, but coherent text arrives only after pretraining + SFT (see <a href="#train">below</a>).</p>
+    <div class="grid">
+      <div class="card">
+        <h3>1 · Model</h3>
+        <div class="status warn" id="modelStatus">No model loaded yet.</div>
+        <div class="statgrid">
+          <div class="stat"><b id="statParams">—</b><span>parameters</span></div>
+          <div class="stat"><b id="statSize">—</b><span>weight file</span></div>
+          <div class="stat"><b id="statTime">—</b><span>load time</span></div>
+          <div class="stat"><b id="statSpeed">—</b><span>last generation</span></div>
+        </div>
+        <div class="row" style="margin-top:14px">
+          <button id="loadDemoBtn" class="primary">Load built-in demo model</button>
+        </div>
+        <label>…or load your own export (weights.json + weights.bin from
+          <code>scripts/export_web.py</code>)</label>
+        <input type="file" id="manifestFile" accept=".json">
+        <label>weights.bin</label>
+        <input type="file" id="binFile" accept=".bin">
+        <label>optional: tokenizer.json (otherwise the repo tokenizer is used)</label>
+        <input type="file" id="tokenizerFile" accept=".json">
+        <div class="row" style="margin-top:12px">
+          <button id="loadFilesBtn" disabled>Load selected files</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>2 · Generate</h3>
+        <label>Mode</label>
+        <select id="modeSel">
+          <option value="chat" selected>Chat (SFT format)</option>
+          <option value="agent">Agent — may call the calculator tool</option>
+          <option value="completion">Raw completion</option>
+        </select>
+        <label>Prompt</label>
+        <textarea id="promptTxt">What is 137 * 29? Show your work with the calculator.</textarea>
+        <div class="row">
+          <div>
+            <label>Temperature: <span id="tempVal">0.8</span></label>
+            <input type="range" id="tempRange" min="0" max="1.5" step="0.05" value="0.8" style="width:190px">
+          </div>
+          <div>
+            <label>Max new tokens</label>
+            <input type="number" id="maxTokens" value="80" min="1" max="512">
+          </div>
+          <div>
+            <label>Top-p</label>
+            <input type="number" id="topP" value="0.95" min="0.1" max="1" step="0.05">
+          </div>
+        </div>
+        <div class="row" style="margin-top:14px">
+          <button id="generateBtn" class="primary" disabled>Generate</button>
+          <span class="muted" id="genInfo">load a model first</span>
+        </div>
+        <pre class="output" id="output">(output will appear here)</pre>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <h3>Tokenizer playground <span class="badge ok" id="tokBadge">loading…</span></h3>
+      <p class="muted">Byte-level BPE: the base alphabet is the 256 UTF-8 bytes, so any text —
+        English, code, Nepali, emoji — round-trips losslessly. Special tokens such as
+        <code>&lt;|user|&gt;</code> are single ids.</p>
+      <textarea id="tokText" style="min-height:60px">Hello world! नमस्ते 369AI — what is 137 * 29?</textarea>
+      <div class="row" style="margin-top:10px">
+        <button id="tokBtn">Tokenize</button>
+        <span class="muted" id="tokInfo"></span>
+      </div>
+      <div class="ids" id="tokIds"></div>
+    </div>
+  </section>
+
+  <section id="architecture">
+    <h2>Architecture</h2>
+    <p class="sub">Modern small-model recipe (RMSNorm, grouped-query attention, rotary
+      embeddings, SwiGLU, tied embeddings) sized to land just under 10M parameters.
+      Depth (12 layers) is favoured over width — multi-step composition is what future
+      agent behaviour will be built on.</p>
+    <div class="card">
+      <table>
+        <tr><th>Component</th><th>Setting</th><th class="num">Parameters</th></tr>
+        <tr><td>Token embedding (tied LM head)</td><td>8,192 × 256</td><td class="num">2,097,152</td></tr>
+        <tr><td>Attention per layer (GQA: 4 Q-heads / 2 KV-heads, hd=64)</td><td>q 256×256 · k,v 256×128 · o 256×256</td><td class="num">196,608</td></tr>
+        <tr><td>SwiGLU MLP per layer</td><td>3 × 256 × 576</td><td class="num">442,368</td></tr>
+        <tr><td>Norms per layer</td><td>2 × 256</td><td class="num">512</td></tr>
+        <tr><td>12 layers</td><td></td><td class="num">7,673,856</td></tr>
+        <tr><td>Final norm</td><td>256</td><td class="num">256</td></tr>
+        <tr><td><b>Total (unique)</b></td><td></td><td class="num"><b>9,771,264</b></td></tr>
+        <tr><td>fp32 weights</td><td></td><td class="num">≈ 39 MB</td></tr>
+        <tr><td>int8 weights</td><td></td><td class="num">≈ 10 MB</td></tr>
+        <tr><td><b>int4 weights (web)</b></td><td></td><td class="num"><b>≈ 5 MB</b></td></tr>
+      </table>
+      <p class="muted" style="margin-top:12px">KV cache at 2,048 tokens ≈ 25 MB (fp16) — the GQA
+        design halves that versus standard multi-head attention. The identical math exists in
+        PyTorch (training), NumPy (reference) and this page's JavaScript engine, with an automated
+        parity test (<code>tests/js_parity.mjs</code>) keeping all three in agreement.</p>
+    </div>
+  </section>
+
+  <section id="agent">
+    <h2>Agent mode</h2>
+    <p class="sub">369AI is trained (SFT, loss on assistant turns only) to emit machine-parseable
+      tool calls. The host executes them with deterministic tools — here, a safe arithmetic
+      evaluator implemented in this page; in Python, <code>src/ai369/agent.py</code> provides the
+      same loop with calculator, clock and text tools.</p>
+    <pre class="code">&lt;|user|&gt;
+What is 137 * 29?
+&lt;|endoftext|&gt;
+&lt;|assistant|&gt;
+&lt;tool_call&gt;{"name": "calculator", "arguments": {"expression": "137*29"}}&lt;/tool_call&gt;
+&lt;|endoftext|&gt;
+&lt;|tool_result|&gt;
+{"name": "calculator", "result": 3973}
+&lt;|endoftext|&gt;
+&lt;|assistant|&gt;
+137 * 29 = 3973.</pre>
+    <p class="muted" style="margin-top:10px">Try “Agent” mode in the playground above: if the model
+      emits a calculator call, this page executes it, feeds the result back, and lets the model
+      continue — up to 3 tool steps. With the untrained demo weights it will mostly produce
+      gibberish; after SFT on <code>data/agentic_examples.jsonl</code> (and your own examples) it
+      learns the protocol.</p>
+  </section>
+
+  <section id="train">
+    <h2>Train it yourself</h2>
+    <p class="sub">The full pipeline — tokenizer, pretraining, SFT, quantized export — is in the
+      repository. A smoke run on the bundled corpus finishes in minutes on a laptop CPU;
+      a serious run wants roughly 0.2–2B tokens on one GPU.</p>
+    <pre class="code"># 0. install
+pip install -e .            # core (numpy)  |  pip install -e ".[train]" for training
+
+# 1. tokenizer (on YOUR corpus for a real run; bundled mini-corpus for a smoke test)
+python scripts/train_tokenizer.py --input data/sample_corpus.txt --vocab-size 1024 --out tokenizer/tokenizer.json
+
+# 2. tokenize corpus -> uint16 .bin dataset
+python scripts/prepare_data.py --input data/sample_corpus.txt --tokenizer tokenizer/tokenizer.json --out data/bin
+
+# 3. pretrain (adjust configs/369ai-10m.json vocab_size to the tokenizer you trained)
+python scripts/train.py --batch-size 16 --seq-len 512 --max-steps 2000 --device cuda
+
+# 4. teach chat + tool format (loss on assistant tokens only)
+python scripts/train_sft.py --init checkpoints/pretrain/best.pt --data data/agentic_examples.jsonl --epochs 3
+
+# 5. export the ~5 MB int4 web bundle, then reload this page
+python scripts/export_web.py --checkpoint checkpoints/sft/last.pt --out web/demo-model --bits 4
+python3 -m http.server 8000 --bind 0.0.0.0   # → http://localhost:8000/web/</pre>
+  </section>
+
+  <footer>
+    369AI · Apache License 2.0 · code, demo weights and sample data in this repo are free to use,
+    modify and redistribute (see <code>LICENSE</code> / <code>NOTICE</code>).<br>
+    Honest limits: a 10M model trained briefly will be a weak, sometimes wrong, sometimes
+    repetitive chatbot. Its strengths are size, speed, cost and hackability — treat outputs
+    accordingly, especially anywhere safety matters.
+  </footer>
+</div>
+<script src="369ai.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

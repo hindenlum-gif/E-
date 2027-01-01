@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "369ai"
+version = "0.1.0"
+description = "369AI — a ~9.8M-parameter language model that trains anywhere and runs in the browser"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.10"
+authors = [{ name = "369AI contributors" }]
+keywords = ["llm", "language-model", "transformer", "browser-ai", "agents"]
+classifiers = [
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+  "numpy>=1.26",
+]
+
+[project.optional-dependencies]
+# Training / PyTorch inference:  pip install -e ".[train]"
+train = ["torch>=2.2"]
+dev = ["pytest"]
+
+[project.urls]
+Repository = "https://github.com/hindenlum-gif/E-"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+# (no package data files are required by the Python package itself)
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

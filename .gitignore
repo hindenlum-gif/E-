@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+
+# Training artifacts (checkpoints and tokenized data are large / reproducible)
+checkpoints/
+data/bin/
+*.bin.tmp
+
+# Generated tokenizer is deterministic from your corpus; the shipped
+# demo tokenizer is committed on purpose (see tokenizer/README note in
+# docs/TRAINING.md), so it is NOT ignored here.
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/
+*.log

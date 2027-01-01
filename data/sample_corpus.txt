@@ -1,0 +1,78 @@
+369AI sample corpus
+
+This short text is original to the 369AI project. It exists so you can
+smoke-test every stage of the pipeline (tokenizer training, data
+preparation, a few hundred pretraining steps, export and browser
+inference) on a laptop in minutes. It is far too small to produce a
+capable model. For a serious run, train the tokenizer and pretrain on
+a large licensed text corpus, then fine-tune on instruction and tool
+use examples such as the ones in data/agentic_examples.jsonl.
+
+A language model predicts the next token of a sequence. Training a
+small model on a great deal of text teaches it spelling, grammar,
+facts, styles of code, and patterns of reasoning. A model with about
+ten million parameters cannot know everything, but if it is trained
+carefully it can still be useful: it can complete text, answer simple
+questions, follow a strict tool calling format, and run entirely on
+an ordinary phone or in a web browser window.
+
+Why small models matter
+
+Large models are expensive to run. A 10M parameter model quantized to
+four bits needs only about five megabytes of weights. It fits in
+browser memory, starts instantly, works offline, and costs nothing
+per token. Small models are also easy to study: you can read every
+hyperparameter, retrain them on a single machine, and understand
+exactly what data produced their behaviour.
+
+How transformers work
+
+A transformer turns tokens into vectors and mixes information between
+positions with attention. Attention lets each position look back at
+earlier positions and decide which ones matter. 369AI uses grouped
+query attention: four query heads share two key and value heads. This
+halves the cost of the key value cache without giving up much quality.
+Every block also has a feed forward network with a gated linear unit,
+often called SwiGLU. Position information comes from rotary position
+embeddings, known as RoPE, sub applied to the query and key vectors.
+
+Arithmetic examples
+
+Seven plus five equals twelve. Nine multiplied by six equals fifty
+four. One hundred minus thirty seven equals sixty three. A calculator
+tool is still more reliable than mental arithmetic for a small model,
+so 369AI is trained to emit a tool call when a calculation is needed
+and to read the result before answering.
+
+Short facts
+
+The Earth orbits the Sun once every year. Water is made of two
+hydrogen atoms and one oxygen atom. The Amazon is the largest river
+in South America by discharge. Python is a programming language that
+emphasises readability. JavaScript runs in web browsers and on
+servers. A hash table stores key value pairs and finds them quickly
+on average. Sorting a list of numbers in ascending order puts the
+smallest number first.
+
+Code example
+
+def fibonacci(n):
+    a, b = 0, 1
+    for _ in range(n):
+        a, b = b, a + b
+    return a
+
+print(fibonacci(10))
+
+Writing tasks
+
+Summarise a paragraph in one sentence. Rewrite a sentence politely.
+List three benefits of regular exercise. Explain photosynthesis to a
+ten year old. Draft a short email asking to reschedule a meeting.
+Translate hello into French, German and Spanish: bonjour, hallo, hola.
+
+369AI believes a tiny model trained honestly, with documented data
+and a permissive license, is a wonderful laboratory for learning how
+language models work and for building small agents that respect a
+strict protocol. Train it on more text, fine tune it on tasks you
+care about, quantize it, and ship it to the browser.

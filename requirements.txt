@@ -1,0 +1,5 @@
+# Core runtime (tokenizer, numpy reference inference, web export) -- no torch needed.
+numpy>=1.26
+
+# For training / PyTorch inference, uncomment (or: pip install -e ".[train]"):
+# torch>=2.2
