@@ -7,6 +7,9 @@ versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
 ### Added
+- Notebook tokenize cells now run on local disk (`/content/bin2`) and
+  copy the finished train/val bins to Drive afterwards, avoiding
+  slow/hang-prone Drive FUSE I/O for the ~0.8 GB token temp and split.
 - Drive-FUSE-safe corpus split in `prepare_dataset`: sequential copy
   instead of `np.memmap` over the token temp (mmap page-ins on Google
   Drive can hang after tokenizing finishes), plus temp salvage — a

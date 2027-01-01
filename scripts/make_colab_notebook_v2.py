@@ -320,10 +320,19 @@ print('config written:', cfg_path, 'init checkpoint:', init_ckpt)
 PREPARE = r'''# @title 8) Tokenize corpus2 into bins (~100M+ tokens, several minutes)
 bin2_dir = WORK / 'data/bin2'
 if not (bin2_dir / 'prepare_complete.json').exists():
-    # prepare_dataset reuses a finished temp left by an interrupted
-    # split; otherwise it (re)tokenizes from scratch, overwriting parts.
+    # Tokenize+split on fast local disk (Drive FUSE I/O for the ~0.8GB
+    # temp + split copies is slow and mmap there can hang), then copy
+    # the finished bins to Drive. On Kaggle WORK is already local disk.
+    local_bin = Path('/content/bin2') if str(WORK).startswith('/content/drive') else bin2_dir
     run([PY, REPO / 'scripts/prepare_data.py', '--input', corpus2_path,
-         '--tokenizer', tok_path, '--out', bin2_dir])
+         '--tokenizer', tok_path, '--out', local_bin])
+    if local_bin != bin2_dir:
+        bin2_dir.mkdir(parents=True, exist_ok=True)
+        for _fn in ['train.bin', 'val.bin', 'prepare_complete.json']:
+            _src = local_bin / _fn
+            if _src.exists():
+                shutil.copy(_src, bin2_dir / _fn)
+                print('copied', _fn, 'to Drive')
 for f in sorted(bin2_dir.glob('*.bin')):
     print(f.name, '->', f"{f.stat().st_size // 2:,} tokens")
 '''

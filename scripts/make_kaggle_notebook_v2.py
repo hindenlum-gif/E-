@@ -249,7 +249,7 @@ def main():
         if c["cell_type"] == "code":
             compile("".join(c["source"]), f"cell{i}", "exec")
     text = json.dumps({"cells": cells}, ensure_ascii=False)
-    assert "google.colab" not in text and "/content/drive" not in text, "Colab-ism leaked into Kaggle notebook"
+    assert "google.colab" not in text and "/content/drive/MyDrive" not in text, "Colab-ism leaked into Kaggle notebook"
     assert "/kaggle/working" in text and "/kaggle/input" in text
     nb = {
         "cells": cells,

@@ -210,10 +210,19 @@ print('model config written with vocab', _tok.vocab_size)
 PREPARE = """# @title 7) Tokenize the corpus into train/val bins (~50M tokens, a few minutes)
 bin_dir = WORK/'data/bin'
 if not (bin_dir/'prepare_complete.json').exists():
-    # prepare_dataset reuses a finished temp left by an interrupted
-    # split; otherwise it (re)tokenizes from scratch, overwriting parts.
+    # Tokenize+split on fast local disk (Drive FUSE I/O for the token
+    # temp + split copies is slow and mmap there can hang), then copy
+    # the finished bins to Drive.
+    local_bin = Path('/content/bin') if str(WORK).startswith('/content/drive') else bin_dir
     run([PY, REPO/'scripts/prepare_data.py', '--input', corpus_path,
-         '--tokenizer', tok_path, '--out', bin_dir])
+         '--tokenizer', tok_path, '--out', local_bin])
+    if local_bin != bin_dir:
+        bin_dir.mkdir(parents=True, exist_ok=True)
+        for _fn in ['train.bin', 'val.bin', 'prepare_complete.json']:
+            _src = local_bin / _fn
+            if _src.exists():
+                shutil.copy(_src, bin_dir / _fn)
+                print('copied', _fn, 'to Drive')
 for f in sorted(bin_dir.glob('*.bin')):
     print(f.name, '->', f\"{f.stat().st_size//2:,} tokens\")
 """
