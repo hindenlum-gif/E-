@@ -170,6 +170,13 @@ function buildPrompt(messages) {
   return out;
 }
 
+/* If the model starts a tool call it cannot finish/parse, never show the
+   raw markup — cut the reply at the "<tool_call>" marker. */
+function stripToolLeak(text) {
+  const i = (text || "").indexOf("<tool_call>");
+  return i >= 0 ? text.slice(0, i) : text;
+}
+
 /* ---------- generation ---------- */
 function generateTurn(promptMessages, maxNewTokens, temperature) {
   const tok = state.tokenizer, model = state.model;
@@ -186,9 +193,9 @@ function generateTurn(promptMessages, maxNewTokens, temperature) {
     });
     generatedTotal += out.length - ids.length;
     const continuation = tok.decode(out.slice(ids.length)).split("<|endoftext|>")[0];
-    if (!useAgent) { finalText = continuation; break; }
+    if (!useAgent) { finalText = stripToolLeak(continuation); break; }
     const call = parseToolCall(continuation);
-    if (!call) { finalText = continuation; break; }
+    if (!call) { finalText = stripToolLeak(continuation); break; }
     let result;
     try {
       if (call.name !== "calculator") throw new Error("unknown tool " + call.name);

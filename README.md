@@ -23,6 +23,16 @@
 > synthetic basics (see [MODEL_CARD.md](MODEL_CARD.md)). Swap in your own
 > corpus and training run via the pipeline below for a stronger model.
 
+> **Train the real-data model (50M tokens, one click):** open
+> [`369AI_Train_50M.ipynb`](369AI_Train_50M.ipynb) in Google Colab, select a free
+> T4 GPU, and *Run all*. It downloads free basic-English data (TinyStories +
+> Project Gutenberg), trains the tokenizer + model + chat SFT with everything
+> saved to your Google Drive (`MyDrive/369AI/`), and zips the 4.9 MB web bundle
+> for download. No local GPU or GitHub token needed — the notebook is
+> self-contained and resumable.
+>
+> [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/hindenlum-gif/E-/blob/arena/adbc50f4-e/369AI_Train_50M.ipynb)
+
 ## Quick start (5 minutes, CPU-friendly)
 
 ```bash
