@@ -33,6 +33,11 @@
 > self-contained and resumable.
 >
 > [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/hindenlum-gif/E-/blob/arena/adbc50f4-e/369AI_Train_50M.ipynb)
+>
+> **Phase 2 (+100M tokens):** [`369AI_Train_Phase2_100M.ipynb`](369AI_Train_Phase2_100M.ipynb)
+> continues from the Phase-1 checkpoint with ~50M tokens of real multi-turn
+> conversations (UltraChat + OpenAssistant) and ~50M+ tokens of English
+> (more TinyStories + Gutenberg), then SFT v3. Same deal: T4 GPU → Run all → "exported".
 
 ## Quick start (5 minutes, CPU-friendly)
 
