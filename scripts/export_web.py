@@ -81,9 +81,18 @@ def main():
             if name not in state:
                 raise SystemExit(f"checkpoint missing tensor {name}")
             weights[name] = state[name].detach().cpu().numpy()
+        def _jsonable(v):
+            # NaN/Infinity are not valid JSON (browsers reject them)
+            return v if isinstance(v, (int, float)) and v == v and abs(v) != float("inf") else (
+                None if isinstance(v, float) else v)
         metadata.update({"trained": bool(args.trained),
                          "checkpoint_step": ckpt.get("step"),
-                         "checkpoint_val_loss": ckpt.get("val_loss")})
+                         "checkpoint_val_loss": _jsonable(ckpt.get("val_loss")),
+                         "training": {
+                             "stage": (ckpt.get("extra") or {}).get("stage", "pretrain"),
+                             "tokens_seen": (ckpt.get("extra") or {}).get("tokens_seen"),
+                             "examples": (ckpt.get("extra") or {}).get("examples"),
+                         }})
         ckpt_step = ckpt.get("step")
 
     out = Path(args.out)

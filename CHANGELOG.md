@@ -26,11 +26,21 @@ versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - NumPy reference implementation with PyTorch/NumPy/JS parity tests.
 - Random-initialisation demo bundle for instant web smoke tests
   (explicitly marked untrained in its manifest).
+- **Trained basics release (`369AI-10M-basics`)**: generated 10.1M-token
+  basics corpus (`scripts/generate_basics_corpus.py`), 6,735-token BPE,
+  one epoch pretraining (val loss 0.367) + chat/tool SFT, exported as a
+  4.85 MB int4 bundle serving a simple chat UI (`web/index.html`).
+- Fixed generation-prompt token-boundary bug: prompts now end at
+  `<|assistant|>` with no trailing newline (matching BPE training
+  tokenisation); regression test added.
 - Apache-2.0 licensing (`LICENSE`, `NOTICE`), model card, citation,
   CI (unit tests, JS parity, end-to-end CPU smoke run).
 
 ### Known limitations
-- Shipped demo weights are untrained placeholders; coherent behaviour
-  requires pretraining + SFT (see `docs/TRAINING.md` for sizing).
+- The basics release is trained on synthetic template-generated text;
+  it handles basic facts/arithmetic/code patterns but creative and
+  out-of-distribution prompts remain weak (see `MODEL_CARD.md`).
+  A larger natural corpus run is the path to a stronger model
+  (see `docs/TRAINING.md` for sizing).
 - Web inference currently uses the pure-JS engine (single thread);
   WebGPU/WASM backends are on the roadmap (`docs/ROADMAP.md`).

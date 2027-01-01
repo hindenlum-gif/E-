@@ -47,8 +47,12 @@ def main():
     ap.add_argument("--weight-decay", type=float, default=0.0)
     ap.add_argument("--device", default="auto", choices=["auto", "cuda", "cpu", "mps"])
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--threads", type=int, default=0,
+                    help="torch CPU threads (0 = leave default)")
     args = ap.parse_args()
 
+    if args.threads > 0:
+        torch.set_num_threads(args.threads)
     torch.manual_seed(args.seed)
     rng = random.Random(args.seed)
     tok = ByteTokenizer.load(args.tokenizer)

@@ -5,7 +5,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from ai369.agent import (  # noqa: E402
-    AgentLoop, format_tool_call, parse_tool_call, safe_calculator,
+    AgentLoop, format_messages, format_tool_call, parse_tool_call,
+    safe_calculator,
 )
 
 
@@ -37,6 +38,17 @@ class TestParseToolCall(unittest.TestCase):
     def test_format_roundtrip(self):
         s = format_tool_call("calculator", {"expression": "9*9"})
         self.assertEqual(parse_tool_call(s), ("calculator", {"expression": "9*9"}))
+
+
+class TestFormatMessages(unittest.TestCase):
+    def test_generation_prompt_ends_at_assistant_marker(self):
+        # Regression test: a trailing "\n" after <|assistant|> is an unseen
+        # BPE boundary (newline merges with the reply's first word in
+        # training data) and makes the model emit a new user turn.
+        prompt = format_messages(
+            [{"role": "user", "content": "Hello?"}], add_generation_prompt=True)
+        self.assertTrue(prompt.endswith("<|assistant|>"))
+        self.assertIn("<|user|>\nHello?<|endoftext|>\n", prompt)
 
 
 class TestAgentLoop(unittest.TestCase):

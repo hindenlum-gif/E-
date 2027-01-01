@@ -121,8 +121,12 @@ def main():
     ap.add_argument("--eval-every", type=int, default=500)
     ap.add_argument("--save-every", type=int, default=0, help="0 = only at end + best val")
     ap.add_argument("--grad-accum", type=int, default=1)
+    ap.add_argument("--threads", type=int, default=0,
+                    help="torch CPU threads (0 = leave default)")
     args = ap.parse_args()
 
+    if args.threads > 0:
+        torch.set_num_threads(args.threads)
     torch.manual_seed(args.seed)
     np.random.seed(args.seed)
     rng = np.random.default_rng(args.seed)

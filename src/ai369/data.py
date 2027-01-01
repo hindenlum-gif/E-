@@ -62,6 +62,31 @@ def read_documents(path: Path) -> list[str]:
     return [text]
 
 
+def _encode_text_chunked(tokenizer: ByteTokenizer, text: str,
+                         max_chars: int = 200_000) -> list[int]:
+    """Encode possibly-huge text without holding one giant pretoken list.
+
+    Splits first on <|endoftext|> (a hard boundary in the tokenizer
+    anyway, so encoding is unchanged), then into <=max_chars pieces at
+    whitespace boundaries for any over-long stretches.
+    """
+    eos_id = tokenizer.eos_token_id
+    parts = text.split("<|endoftext|>")
+    ids: list[int] = []
+    for pi, part in enumerate(parts):
+        while len(part) > max_chars:
+            cut = part.rfind(" ", 0, max_chars)
+            if cut <= 0:
+                cut = max_chars
+            ids.extend(tokenizer.encode(part[:cut]))
+            part = part[cut:]
+        if part:
+            ids.extend(tokenizer.encode(part))
+        if pi < len(parts) - 1:
+            ids.append(eos_id)
+    return ids
+
+
 def write_bin(documents, tokenizer: ByteTokenizer, out_path,
               batch_tokens: int = 1_000_000) -> int:
     """Tokenize *documents* into a uint16 ``.bin``; return token count."""
@@ -80,7 +105,7 @@ def write_bin(documents, tokenizer: ByteTokenizer, out_path,
                 buf.clear()
 
         for doc in documents:
-            buf.extend(tokenizer.encode(doc))
+            buf.extend(_encode_text_chunked(tokenizer, doc))
             buf.append(eos)
             if len(buf) >= batch_tokens:
                 flush()
@@ -113,7 +138,7 @@ def prepare_dataset(input_paths, tokenizer: ByteTokenizer, out_dir,
     rng.shuffle(all_docs)
     out = Path(out_dir)
     if len(all_docs) == 1:
-        ids = tokenizer.encode(all_docs[0]) + [tokenizer.eos_token_id]
+        ids = _encode_text_chunked(tokenizer, all_docs[0]) + [tokenizer.eos_token_id]
         n_val_tok = max(1, int(len(ids) * val_frac)) if len(ids) > 10 else 0
         n_train = _write_token_file(ids[:len(ids) - n_val_tok] if n_val_tok else ids,
                                     out / "train.bin")

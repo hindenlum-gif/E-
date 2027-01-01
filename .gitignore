@@ -12,6 +12,9 @@ venv/
 # Training artifacts (checkpoints and tokenized data are large / reproducible)
 checkpoints/
 data/bin/
+data/basics_bin/
+data/basics_corpus.txt
+data/basics_sft.jsonl
 *.bin.tmp
 
 # Generated tokenizer is deterministic from your corpus; the shipped

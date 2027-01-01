@@ -15,11 +15,13 @@
 - **Agent-ready**: trained (SFT stage included) to follow a strict `<tool_call>` JSON protocol, with a host-side agent loop, safe calculator tool, and example trajectories.
 - **Properly licensed**: Apache-2.0 for code, tokenizer, sample data and released weights (see [LICENSE](LICENSE) / [NOTICE](NOTICE)). Model card in [MODEL_CARD.md](MODEL_CARD.md).
 
-> **Honest status:** the demo weights bundled in `web/demo-model/` are randomly
-> initialised (marked `trained: false` in their manifest) — they prove the whole
-> pipeline works in the browser. Coherent behaviour comes from running the
-> training pipeline below. That's the point of the repo: *you* train it, heavy
-> and properly, on data you choose.
+> **Trained basics release:** `web/demo-model/` now contains a real trained
+> checkpoint (`369AI-10M-basics`, manifest `trained: true`): pretrained for one
+> epoch on a generated 10.1M-token basics corpus (val loss 0.367) and SFT-tuned
+> for chat + calculator tool calls. It answers basic factual/arithmetic/code
+> questions in the browser — with the limits of a 9.4M model trained on
+> synthetic basics (see [MODEL_CARD.md](MODEL_CARD.md)). Swap in your own
+> corpus and training run via the pipeline below for a stronger model.
 
 ## Quick start (5 minutes, CPU-friendly)
 
@@ -45,9 +47,8 @@ python scripts/export_web.py --checkpoint checkpoints/smoke/last.pt \
 python3 -m http.server 8000 --bind 0.0.0.0     # → http://localhost:8000/web/
 ```
 
-Prefer zero install? The bundled random-init demo bundle is already in
-`web/demo-model/` — just serve and open `/web/` (generation will be
-gibberish until trained, as noted above).
+Prefer zero install? The trained basics bundle is already in
+`web/demo-model/` — just serve and open `/web/` and chat with it.
 
 ## Architecture
 
@@ -104,9 +105,9 @@ src/ai369/
   agent.py                 tool protocol, safe calculator, agent loop
 scripts/                   train_tokenizer / prepare_data / train / train_sft /
                            generate / evaluate / agent_cli / export_web
-web/                       browser engine (369ai.js) + playground UI + demo bundle
+web/                       simple chat UI + browser engine (369ai.js) + trained basics bundle
 data/                      sample corpus + agentic SFT examples (original, Apache-2.0)
-tokenizer/                 demo tokenizer.json (trained on this repo's text)
+tokenizer/                 basics tokenizer.json (vocab 6,735, trained on the generated corpus)
 tests/                     unit tests + make_fixture.py + js_parity.mjs
 docs/                      TRAINING / WEB / AGENT_FORMAT / DATA / ROADMAP
 ```

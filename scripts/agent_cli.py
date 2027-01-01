@@ -35,6 +35,10 @@ def main():
     ap.add_argument("--temperature", type=float, default=0.1,
                     help="low by default: tool calls must be exact JSON")
     ap.add_argument("--device", default="auto", choices=["auto", "cuda", "cpu", "mps"])
+    ap.add_argument("--with-system-prompt", action="store_true",
+                    help="include the long system/tool-spec prompt "
+                         "(only for checkpoints SFT-trained with system messages; "
+                         "the basics release is trained system-less, which is the default)")
     args = ap.parse_args()
 
     device = torch.device(
@@ -56,7 +60,8 @@ def main():
         return tok.decode(out[0, ids.shape[1]:].tolist())
 
     loop = AgentLoop(generate_fn, max_steps=args.max_steps,
-                     max_new_tokens=args.max_new_tokens)
+                     max_new_tokens=args.max_new_tokens,
+                     include_system=args.with_system_prompt)
 
     def run_task(task: str):
         result = loop.run(task)

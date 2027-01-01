@@ -1,16 +1,19 @@
-/* 369AI playground app (browser). Engine lives in 369ai.js. */
+/* 369AI simple chat UI. Engine lives in 369ai.js (pure JS, no deps).
+ *
+ * The model + tokenizer are fetched from the same static folder and
+ * run locally in the tab. Nothing is sent to a server.
+ */
 "use strict";
 
 const $ = (id) => document.getElementById(id);
-const state = { tokenizer: null, model: null };
+const state = {
+  tokenizer: null,
+  model: null,
+  history: [],          // [{role:"user"|"assistant", content}] visible turns
+  busy: false,
+};
 
-function setStatus(kind, msg) {
-  const el = $("modelStatus");
-  el.className = "status " + kind;
-  el.textContent = msg;
-}
-
-/* ---------------- safe calculator (recursive descent, no eval) ------ */
+/* ---------- safe calculator (recursive descent, no eval) ---------- */
 function calcEval(expr) {
   const tokens = [];
   let i = 0;
@@ -92,179 +95,204 @@ function parseToolCall(text) {
     if (obj && typeof obj.name === "string") {
       return { name: obj.name, arguments: (obj.arguments && typeof obj.arguments === "object") ? obj.arguments : {} };
     }
-  } catch (_) { /* malformed JSON: not a usable call */ }
+  } catch (_) { /* malformed JSON */ }
   return null;
 }
 
-/* ---------------- tokenizer ---------------------------------------- */
-async function loadTokenizer(url) {
-  state.tokenizer = await Tokenizer369.load(url);
-  $("tokBadge").textContent = `vocab ${state.tokenizer.vocabSize.toLocaleString()}`;
-  $("tokBadge").className = "badge ok";
-  tokenizeDemo();
+/* ---------- transcript UI ---------- */
+function addBubble(role, text) {
+  const wrap = document.createElement("div");
+  wrap.className = "rowline " + role;
+  const who = document.createElement("div");
+  who.className = "who";
+  who.textContent = role === "user" ? "You" : "369AI";
+  const bubble = document.createElement("div");
+  bubble.className = "bubble";
+  bubble.textContent = text;
+  wrap.appendChild(who);
+  wrap.appendChild(bubble);
+  $("transcript").appendChild(wrap);
+  scrollDown();
+  return bubble;
 }
 
-function tokenizeDemo() {
-  const tok = state.tokenizer;
-  if (!tok) return;
-  const text = $("tokText").value;
-  const ids = tok.encode(text);
-  const bytes = new TextEncoder().encode(text).length;
-  $("tokInfo").textContent = `${ids.length} tokens · ${bytes} UTF-8 bytes · ` +
-    `${ids.length ? (bytes / ids.length).toFixed(2) : "—"} bytes/token`;
-  $("tokIds").innerHTML = ids.slice(0, 300)
-    .map((id) => `<span>${id}</span>`).join("") +
-    (ids.length > 300 ? `<span>… +${ids.length - 300}</span>` : "");
+function addToolChip(text) {
+  const el = document.createElement("div");
+  el.className = "toolchip";
+  el.textContent = text;
+  $("transcript").appendChild(el);
+  scrollDown();
 }
 
-/* ---------------- model loading ------------------------------------- */
-function onModelLoaded(model, label, loadMs) {
-  state.model = model;
-  const cfg = model.cfg;
-  const params = model.manifest.total_params || 0;
-  $("statParams").textContent = params ? params.toLocaleString() : "—";
-  $("statSize").textContent = model.manifest.file_size_bytes
-    ? (model.manifest.file_size_bytes / 1e6).toFixed(1) + " MB" : "—";
-  $("statTime").textContent = Math.round(loadMs) + " ms";
-  const trained = model.manifest.trained;
-  const badge = trained
-    ? '<span class="badge ok">TRAINED</span>' : '<span class="badge warn">UNTRAINED DEMO</span>';
-  setStatus(trained ? "ok" : "warn",
-    `${label}: ${cfg.name || "369AI"} · ${model.manifest.quant_bits}-bit · ` +
-    `${params.toLocaleString()} params loaded in ${Math.round(loadMs)} ms.` +
-    (cfg.vocab_size !== 8192
-      ? ` (demo bundle vocab ${cfg.vocab_size.toLocaleString()}; canonical training config is 8,192)`
-      : ""));
-  $("modelStatus").innerHTML += " " + badge;
-  $("generateBtn").disabled = false;
-  $("genInfo").textContent = "ready — generation runs locally in this tab";
+function scrollDown() {
+  const t = $("transcript");
+  t.scrollTop = t.scrollHeight;
 }
 
-async function loadDemo() {
-  const t0 = performance.now();
-  setStatus("warn", "Loading demo model (≈5 MB int4)…");
-  try {
-    if (!state.tokenizer) await loadTokenizer("../tokenizer/tokenizer.json");
-    const model = await Model369AI.load("demo-model/weights.json");
-    // If the demo bundle ships its own tokenizer reference, prefer vocab match:
-    onModelLoaded(model, "Built-in demo", performance.now() - t0);
-  } catch (e) {
-    setStatus("err", `Could not load the built-in demo (${e.message}). ` +
-      `Serve the repo root (python3 -m http.server 8000 --bind 0.0.0.0) and open /web/, ` +
-      `or export weights first: scripts/export_web.py --random-demo`);
+const SUGGESTIONS = [
+  "Hello! Who are you?",
+  "What is the capital of Nepal?",
+  "What is 137 * 29?",
+  "Explain photosynthesis simply.",
+  "How do you say \"thank you\" in Nepali?",
+  "What is the largest planet?",
+];
+
+function showWelcome() {
+  addBubble("assistant",
+    "Namaste! I am 369AI, a small language model that runs entirely in your browser.\n" +
+    "I was trained on about 10 million tokens of basics — simple English, facts, arithmetic and beginner code. " +
+    "Ask me something:");
+  const chips = document.createElement("div");
+  chips.className = "chips";
+  for (const s of SUGGESTIONS) {
+    const b = document.createElement("button");
+    b.className = "chip";
+    b.type = "button";
+    b.textContent = s;
+    b.addEventListener("click", () => sendMessage(s));
+    chips.appendChild(b);
   }
+  $("transcript").appendChild(chips);
+  scrollDown();
 }
 
-async function loadFromFiles() {
-  const mf = $("manifestFile").files[0], bf = $("binFile").files[0], tf = $("tokenizerFile").files[0];
-  if (!mf || !bf) return;
-  const t0 = performance.now();
-  try {
-    if (tf) {
-      state.tokenizer = Tokenizer369.fromJSON(JSON.parse(await tf.text()));
-      $("tokBadge").textContent = `vocab ${state.tokenizer.vocabSize.toLocaleString()}`;
-      tokenizeDemo();
-    }
-    if (!state.tokenizer) await loadTokenizer("../tokenizer/tokenizer.json");
-    const manifest = JSON.parse(await mf.text());
-    const buffer = await bf.arrayBuffer();
-    const model = Model369AI.fromFiles(manifest, buffer);
-    if (state.tokenizer.vocabSize !== model.cfg.vocab_size) {
-      setStatus("err", `Tokenizer vocab (${state.tokenizer.vocabSize}) does not match the ` +
-        `model config vocab (${model.cfg.vocab_size}). Load the matching tokenizer.json.`);
-      return;
-    }
-    onModelLoaded(model, mf.name, performance.now() - t0);
-  } catch (e) {
-    setStatus("err", "Failed to load files: " + e.message);
+/* ---------- prompt building (matches training format) ---------- */
+function buildPrompt(messages) {
+  let out = "";
+  for (const m of messages) {
+    out += `<|${m.role}|>\n${m.content}<|endoftext|>\n`;
   }
+  // End at the marker with no trailing newline: in training data the
+  // newline merges with the reply's first word (BPE boundary), and a
+  // standalone "\n" token here degrades generation. See agent.py.
+  out += "<|assistant|>";
+  return out;
 }
 
-/* ---------------- generation ---------------------------------------- */
-function chatPrompt(userText) {
-  return "<|system|>\nYou are 369AI, a small helpful assistant. Answer concisely. " +
-    "When a tool would help, emit exactly one tool call as " +
-    '<tool_call>{"name": "<tool>", "arguments": {...}}</tool_call>' +
-    "<|endoftext|>\n<|user|>\n" + userText + "<|endoftext|>\n<|assistant|>\n";
-}
-
-function runGenerate() {
-  const model = state.model, tok = state.tokenizer;
-  if (!model || !tok) return;
-  const mode = $("modeSel").value;
-  const userText = $("promptTxt").value;
-  const temperature = parseFloat($("tempRange").value);
-  const topP = parseFloat($("topP").value);
-  const maxNew = Math.max(1, Math.min(512, parseInt($("maxTokens").value || "80", 10)));
-  const eos = tok.eosTokenId;
-  const btn = $("generateBtn");
-  btn.disabled = true;
-  $("genInfo").textContent = "generating in this tab (single-threaded JS)…";
-  $("output").textContent = "…";
-  // let the UI paint before the blocking forward passes
-  setTimeout(() => {
-    const t0 = performance.now();
-    let generated = 0;
+/* ---------- generation ---------- */
+function generateTurn(promptMessages, maxNewTokens, temperature) {
+  const tok = state.tokenizer, model = state.model;
+  const useAgent = $("agentToggle").checked;
+  let messages = promptMessages.slice();
+  let generatedTotal = 0;
+  let finalText = "";
+  const maxSteps = useAgent ? 3 : 1;
+  for (let step = 0; step < maxSteps; step++) {
+    const prompt = buildPrompt(messages);
+    const ids = tok.encode(prompt);
+    const out = model.generate(ids, maxNewTokens, {
+      temperature, topP: 0.95, eosTokenId: tok.eosTokenId,
+    });
+    generatedTotal += out.length - ids.length;
+    const continuation = tok.decode(out.slice(ids.length)).split("<|endoftext|>")[0];
+    if (!useAgent) { finalText = continuation; break; }
+    const call = parseToolCall(continuation);
+    if (!call) { finalText = continuation; break; }
+    let result;
     try {
-      let prompt = mode === "completion" ? userText : chatPrompt(userText);
-      let transcript = "";
-      let finalText = "";
-      const maxSteps = mode === "agent" ? 3 : 1;
-      for (let step = 0; step < maxSteps; step++) {
-        const ids = tok.encode(prompt);
-        const out = model.generate(ids, maxNew, { temperature, topP, eosTokenId: eos });
-        generated += out.length - ids.length;
-        const continuation = tok.decode(out.slice(ids.length)).split("<|endoftext|>")[0];
-        if (mode !== "agent") { finalText = continuation; break; }
-        const call = parseToolCall(continuation);
-        if (!call) { finalText = continuation; break; }
-        let result;
-        try {
-          if (call.name !== "calculator") throw new Error("unknown tool " + call.name);
-          result = calcEval(String(call.arguments.expression || ""));
-        } catch (e) {
-          result = { error: String(e.message || e) };
-        }
-        transcript += `[tool] ${call.name}(${JSON.stringify(call.arguments)}) -> ${JSON.stringify(result)}\n`;
-        prompt += continuation.split("<|endoftext|>")[0] + "<|endoftext|>\n" +
-          "<|tool_result|>\n" + JSON.stringify({ name: call.name, result }) +
-          "<|endoftext|>\n<|assistant|>\n";
-        finalText = "";
-      }
-      const secs = (performance.now() - t0) / 1000;
-      $("output").textContent = (transcript + finalText).trim() || "(model produced no text)";
-      $("statSpeed").textContent = generated && secs > 0
-        ? (generated / secs).toFixed(1) + " tok/s" : "—";
-      $("genInfo").textContent = `${generated} tokens in ${secs.toFixed(1)}s` +
-        (mode === "agent" ? " (agent mode: tool calls execute locally)" : "");
+      if (call.name !== "calculator") throw new Error("unknown tool " + call.name);
+      result = calcEval(String(call.arguments.expression || ""));
+      if (typeof result === "number" && Number.isInteger(result)) result = result;
     } catch (e) {
-      $("output").textContent = "Error: " + e.message;
-      $("genInfo").textContent = "generation failed — see output";
+      result = { error: String(e.message || e) };
     }
-    btn.disabled = false;
-  }, 30);
-}
-
-/* ---------------- wiring -------------------------------------------- */
-function refreshFileButton() {
-  $("loadFilesBtn").disabled = !($("manifestFile").files.length && $("binFile").files.length);
-}
-
-for (const id of ["manifestFile", "binFile"]) $(id).addEventListener("change", refreshFileButton);
-$("loadDemoBtn").addEventListener("click", loadDemo);
-$("loadFilesBtn").addEventListener("click", loadFromFiles);
-$("generateBtn").addEventListener("click", runGenerate);
-$("tokBtn").addEventListener("click", tokenizeDemo);
-$("tokText").addEventListener("input", tokenizeDemo);
-$("tempRange").addEventListener("input", (e) => { $("tempVal").textContent = e.target.value; });
-
-(async () => {
-  try {
-    await loadTokenizer("../tokenizer/tokenizer.json");
-  } catch (e) {
-    $("tokBadge").textContent = "tokenizer not found";
-    $("tokBadge").className = "badge warn";
-    $("tokInfo").textContent = "Serve the repo root, or export tokenizer/tokenizer.json — " +
-      "then reload. (Tokenize button needs the tokenizer file.)";
+    addToolChip(`tool · ${call.name}(${JSON.stringify(call.arguments)}) → ${JSON.stringify(result)}`);
+    messages.push({ role: "assistant", content: continuation.trim() });
+    messages.push({ role: "tool_result", content: JSON.stringify({ name: call.name, result }) });
   }
-})();
+  return { text: finalText.trim(), generated: generatedTotal };
+}
+
+function sendMessage(text) {
+  const clean = (text || "").trim();
+  if (!clean || state.busy || !state.model) return;
+  state.busy = true;
+  $("sendBtn").disabled = true;
+  $("input").value = "";
+  addBubble("user", clean);
+  state.history.push({ role: "user", content: clean });
+  const thinking = addBubble("assistant", "thinking…");
+  thinking.className = "bubble thinking";
+  const temperature = parseFloat($("tempRange").value);
+  const t0 = performance.now();
+  // yield so the "thinking" bubble paints before the blocking forward passes
+  setTimeout(() => {
+    try {
+      // keep the last ~6 turns of context (model context is limited)
+      const ctx = state.history.slice(-6);
+      const { text, generated } = generateTurn(ctx, 160, temperature);
+      const final = text || "(The model did not produce text — try rephrasing your question.)";
+      thinking.textContent = final;
+      thinking.className = "bubble";
+      state.history.push({ role: "assistant", content: final });
+      const secs = (performance.now() - t0) / 1000;
+      $("genInfo").textContent = generated ? `${generated} tokens · ${secs.toFixed(1)}s (local)` : "";
+    } catch (e) {
+      thinking.textContent = "Error: " + e.message;
+      thinking.className = "bubble";
+    }
+    state.busy = false;
+    $("sendBtn").disabled = false;
+    $("input").focus();
+    scrollDown();
+  }, 40);
+}
+
+/* ---------- model loading ---------- */
+function setPill(kind, text) {
+  const el = $("statusPill");
+  el.className = "pill " + kind;
+  el.textContent = text;
+}
+
+async function loadTokenizer() {
+  const candidates = ["tokenizer.json", "../tokenizer/tokenizer.json"];
+  let lastErr = null;
+  for (const url of candidates) {
+    try {
+      state.tokenizer = await Tokenizer369.load(url);
+      return;
+    } catch (e) { lastErr = e; }
+  }
+  throw lastErr || new Error("tokenizer not found");
+}
+
+async function init() {
+  showWelcome();
+  try {
+    setPill("loading", "loading tokenizer…");
+    await loadTokenizer();
+    setPill("loading", "loading model (~5 MB)…");
+    state.model = await Model369AI.load("demo-model/weights.json");
+    const m = state.model.manifest;
+    if (state.tokenizer.vocabSize !== state.model.cfg.vocab_size) {
+      throw new Error(`tokenizer vocab (${state.tokenizer.vocabSize}) != model vocab (${state.model.cfg.vocab_size})`);
+    }
+    if (m.file_size_bytes) $("modelSize").textContent = (m.file_size_bytes / 1e6).toFixed(1) + " MB";
+    setPill("ready", m.trained ? "● ready — trained basics model" : "● ready — demo model");
+    $("input").disabled = false;
+    $("sendBtn").disabled = false;
+    $("input").focus();
+  } catch (e) {
+    setPill("error", "model failed to load");
+    addBubble("assistant",
+      "The model could not be loaded (" + e.message + ").\n" +
+      "This page must be served over http(s) (not opened as a file) so the browser can fetch the model files. " +
+      "Try the live deployment, or run: python3 -m http.server 8000 --bind 0.0.0.0");
+  }
+}
+
+/* ---------- wiring ---------- */
+$("sendBtn").addEventListener("click", () => sendMessage($("input").value));
+$("input").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage($("input").value);
+  }
+});
+$("tempRange").addEventListener("input", (e) => {
+  $("tempVal").textContent = parseFloat(e.target.value).toFixed(2);
+});
+
+init();

@@ -2,8 +2,8 @@
   "format": "369ai-web-v1",
   "quant_bits": 4,
   "config": {
-    "name": "369AI-10M-demo-random",
-    "vocab_size": 4096,
+    "name": "369AI-10M-basics",
+    "vocab_size": 6735,
     "d_model": 256,
     "n_layer": 12,
     "n_head": 4,
@@ -16,24 +16,24 @@
     "tie_embeddings": true
   },
   "tokenizer": "../tokenizer/tokenizer.json",
-  "total_params": 8722688,
-  "canonical_params": 8722688,
-  "file_size_bytes": 4504576,
-  "trained": false,
-  "notes": "Randomly initialised demo weights (seed 369). Output will be gibberish until you pretrain + SFT. Replace with scripts/export_web.py --trained after training.",
+  "total_params": 9398272,
+  "canonical_params": 9398272,
+  "file_size_bytes": 4852924,
+  "trained": true,
+  "notes": "Set trained=true and fill in training details after pretraining; see MODEL_CARD.md.",
   "tensors": [
     {
       "name": "token_embedding.weight",
       "shape": [
-        4096,
+        6735,
         256
       ],
       "dtype": "int4",
       "offset": 0,
-      "nbytes": 524288,
-      "rows": 4096,
-      "scale_offset": 524288,
-      "scale_nbytes": 16384
+      "nbytes": 862080,
+      "rows": 6735,
+      "scale_offset": 862080,
+      "scale_nbytes": 26940
     },
     {
       "name": "layers.0.input_layernorm.weight",
@@ -41,7 +41,7 @@
         256
       ],
       "dtype": "fp32",
-      "offset": 540672,
+      "offset": 889020,
       "nbytes": 1024
     },
     {
@@ -51,10 +51,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 541696,
+      "offset": 890044,
       "nbytes": 32768,
       "rows": 256,
-      "scale_offset": 574464,
+      "scale_offset": 922812,
       "scale_nbytes": 1024
     },
     {
@@ -64,10 +64,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 575488,
+      "offset": 923836,
       "nbytes": 16384,
       "rows": 128,
-      "scale_offset": 591872,
+      "scale_offset": 940220,
       "scale_nbytes": 512
     },
     {
@@ -77,10 +77,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 592384,
+      "offset": 940732,
       "nbytes": 16384,
       "rows": 128,
-      "scale_offset": 608768,
+      "scale_offset": 957116,
       "scale_nbytes": 512
     },
     {
@@ -90,10 +90,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 609280,
+      "offset": 957628,
       "nbytes": 32768,
       "rows": 256,
-      "scale_offset": 642048,
+      "scale_offset": 990396,
       "scale_nbytes": 1024
     },
     {
@@ -102,7 +102,7 @@
         256
       ],
       "dtype": "fp32",
-      "offset": 643072,
+      "offset": 991420,
       "nbytes": 1024
     },
     {
@@ -112,10 +112,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 644096,
+      "offset": 992444,
       "nbytes": 73728,
       "rows": 576,
-      "scale_offset": 717824,
+      "scale_offset": 1066172,
       "scale_nbytes": 2304
     },
     {
@@ -125,10 +125,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 720128,
+      "offset": 1068476,
       "nbytes": 73728,
       "rows": 576,
-      "scale_offset": 793856,
+      "scale_offset": 1142204,
       "scale_nbytes": 2304
     },
     {
@@ -138,10 +138,10 @@
         576
       ],
       "dtype": "int4",
-      "offset": 796160,
+      "offset": 1144508,
       "nbytes": 73728,
       "rows": 256,
-      "scale_offset": 869888,
+      "scale_offset": 1218236,
       "scale_nbytes": 1024
     },
     {
@@ -150,7 +150,7 @@
         256
       ],
       "dtype": "fp32",
-      "offset": 870912,
+      "offset": 1219260,
       "nbytes": 1024
     },
     {
@@ -160,10 +160,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 871936,
+      "offset": 1220284,
       "nbytes": 32768,
       "rows": 256,
-      "scale_offset": 904704,
+      "scale_offset": 1253052,
       "scale_nbytes": 1024
     },
     {
@@ -173,10 +173,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 905728,
+      "offset": 1254076,
       "nbytes": 16384,
       "rows": 128,
-      "scale_offset": 922112,
+      "scale_offset": 1270460,
       "scale_nbytes": 512
     },
     {
@@ -186,10 +186,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 922624,
+      "offset": 1270972,
       "nbytes": 16384,
       "rows": 128,
-      "scale_offset": 939008,
+      "scale_offset": 1287356,
       "scale_nbytes": 512
     },
     {
@@ -199,10 +199,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 939520,
+      "offset": 1287868,
       "nbytes": 32768,
       "rows": 256,
-      "scale_offset": 972288,
+      "scale_offset": 1320636,
       "scale_nbytes": 1024
     },
     {
@@ -211,7 +211,7 @@
         256
       ],
       "dtype": "fp32",
-      "offset": 973312,
+      "offset": 1321660,
       "nbytes": 1024
     },
     {
@@ -221,10 +221,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 974336,
+      "offset": 1322684,
       "nbytes": 73728,
       "rows": 576,
-      "scale_offset": 1048064,
+      "scale_offset": 1396412,
       "scale_nbytes": 2304
     },
     {
@@ -234,10 +234,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 1050368,
+      "offset": 1398716,
       "nbytes": 73728,
       "rows": 576,
-      "scale_offset": 1124096,
+      "scale_offset": 1472444,
       "scale_nbytes": 2304
     },
     {
@@ -247,10 +247,10 @@
         576
       ],
       "dtype": "int4",
-      "offset": 1126400,
+      "offset": 1474748,
       "nbytes": 73728,
       "rows": 256,
-      "scale_offset": 1200128,
+      "scale_offset": 1548476,
       "scale_nbytes": 1024
     },
     {
@@ -259,7 +259,7 @@
         256
       ],
       "dtype": "fp32",
-      "offset": 1201152,
+      "offset": 1549500,
       "nbytes": 1024
     },
     {
@@ -269,10 +269,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 1202176,
+      "offset": 1550524,
       "nbytes": 32768,
       "rows": 256,
-      "scale_offset": 1234944,
+      "scale_offset": 1583292,
       "scale_nbytes": 1024
     },
     {
@@ -282,10 +282,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 1235968,
+      "offset": 1584316,
       "nbytes": 16384,
       "rows": 128,
-      "scale_offset": 1252352,
+      "scale_offset": 1600700,
       "scale_nbytes": 512
     },
     {
@@ -295,10 +295,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 1252864,
+      "offset": 1601212,
       "nbytes": 16384,
       "rows": 128,
-      "scale_offset": 1269248,
+      "scale_offset": 1617596,
       "scale_nbytes": 512
     },
     {
@@ -308,10 +308,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 1269760,
+      "offset": 1618108,
       "nbytes": 32768,
       "rows": 256,
-      "scale_offset": 1302528,
+      "scale_offset": 1650876,
       "scale_nbytes": 1024
     },
     {
@@ -320,7 +320,7 @@
         256
       ],
       "dtype": "fp32",
-      "offset": 1303552,
+      "offset": 1651900,
       "nbytes": 1024
     },
     {
@@ -330,10 +330,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 1304576,
+      "offset": 1652924,
       "nbytes": 73728,
       "rows": 576,
-      "scale_offset": 1378304,
+      "scale_offset": 1726652,
       "scale_nbytes": 2304
     },
     {
@@ -343,10 +343,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 1380608,
+      "offset": 1728956,
       "nbytes": 73728,
       "rows": 576,
-      "scale_offset": 1454336,
+      "scale_offset": 1802684,
       "scale_nbytes": 2304
     },
     {
@@ -356,10 +356,10 @@
         576
       ],
       "dtype": "int4",
-      "offset": 1456640,
+      "offset": 1804988,
       "nbytes": 73728,
       "rows": 256,
-      "scale_offset": 1530368,
+      "scale_offset": 1878716,
       "scale_nbytes": 1024
     },
     {
@@ -368,7 +368,7 @@
         256
       ],
       "dtype": "fp32",
-      "offset": 1531392,
+      "offset": 1879740,
       "nbytes": 1024
     },
     {
@@ -378,10 +378,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 1532416,
+      "offset": 1880764,
       "nbytes": 32768,
       "rows": 256,
-      "scale_offset": 1565184,
+      "scale_offset": 1913532,
       "scale_nbytes": 1024
     },
     {
@@ -391,10 +391,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 1566208,
+      "offset": 1914556,
       "nbytes": 16384,
       "rows": 128,
-      "scale_offset": 1582592,
+      "scale_offset": 1930940,
       "scale_nbytes": 512
     },
     {
@@ -404,10 +404,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 1583104,
+      "offset": 1931452,
       "nbytes": 16384,
       "rows": 128,
-      "scale_offset": 1599488,
+      "scale_offset": 1947836,
       "scale_nbytes": 512
     },
     {
@@ -417,10 +417,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 1600000,
+      "offset": 1948348,
       "nbytes": 32768,
       "rows": 256,
-      "scale_offset": 1632768,
+      "scale_offset": 1981116,
       "scale_nbytes": 1024
     },
     {
@@ -429,7 +429,7 @@
         256
       ],
       "dtype": "fp32",
-      "offset": 1633792,
+      "offset": 1982140,
       "nbytes": 1024
     },
     {
@@ -439,10 +439,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 1634816,
+      "offset": 1983164,
       "nbytes": 73728,
       "rows": 576,
-      "scale_offset": 1708544,
+      "scale_offset": 2056892,
       "scale_nbytes": 2304
     },
     {
@@ -452,10 +452,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 1710848,
+      "offset": 2059196,
       "nbytes": 73728,
       "rows": 576,
-      "scale_offset": 1784576,
+      "scale_offset": 2132924,
       "scale_nbytes": 2304
     },
     {
@@ -465,10 +465,10 @@
         576
       ],
       "dtype": "int4",
-      "offset": 1786880,
+      "offset": 2135228,
       "nbytes": 73728,
       "rows": 256,
-      "scale_offset": 1860608,
+      "scale_offset": 2208956,
       "scale_nbytes": 1024
     },
     {
@@ -477,7 +477,7 @@
         256
       ],
       "dtype": "fp32",
-      "offset": 1861632,
+      "offset": 2209980,
       "nbytes": 1024
     },
     {
@@ -487,10 +487,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 1862656,
+      "offset": 2211004,
       "nbytes": 32768,
       "rows": 256,
-      "scale_offset": 1895424,
+      "scale_offset": 2243772,
       "scale_nbytes": 1024
     },
     {
@@ -500,10 +500,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 1896448,
+      "offset": 2244796,
       "nbytes": 16384,
       "rows": 128,
-      "scale_offset": 1912832,
+      "scale_offset": 2261180,
       "scale_nbytes": 512
     },
     {
@@ -513,10 +513,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 1913344,
+      "offset": 2261692,
       "nbytes": 16384,
       "rows": 128,
-      "scale_offset": 1929728,
+      "scale_offset": 2278076,
       "scale_nbytes": 512
     },
     {
@@ -526,10 +526,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 1930240,
+      "offset": 2278588,
       "nbytes": 32768,
       "rows": 256,
-      "scale_offset": 1963008,
+      "scale_offset": 2311356,
       "scale_nbytes": 1024
     },
     {
@@ -538,7 +538,7 @@
         256
       ],
       "dtype": "fp32",
-      "offset": 1964032,
+      "offset": 2312380,
       "nbytes": 1024
     },
     {
@@ -548,10 +548,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 1965056,
+      "offset": 2313404,
       "nbytes": 73728,
       "rows": 576,
-      "scale_offset": 2038784,
+      "scale_offset": 2387132,
       "scale_nbytes": 2304
     },
     {
@@ -561,10 +561,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 2041088,
+      "offset": 2389436,
       "nbytes": 73728,
       "rows": 576,
-      "scale_offset": 2114816,
+      "scale_offset": 2463164,
       "scale_nbytes": 2304
     },
     {
@@ -574,10 +574,10 @@
         576
       ],
       "dtype": "int4",
-      "offset": 2117120,
+      "offset": 2465468,
       "nbytes": 73728,
       "rows": 256,
-      "scale_offset": 2190848,
+      "scale_offset": 2539196,
       "scale_nbytes": 1024
     },
     {
@@ -586,7 +586,7 @@
         256
       ],
       "dtype": "fp32",
-      "offset": 2191872,
+      "offset": 2540220,
       "nbytes": 1024
     },
     {
@@ -596,10 +596,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 2192896,
+      "offset": 2541244,
       "nbytes": 32768,
       "rows": 256,
-      "scale_offset": 2225664,
+      "scale_offset": 2574012,
       "scale_nbytes": 1024
     },
     {
@@ -609,10 +609,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 2226688,
+      "offset": 2575036,
       "nbytes": 16384,
       "rows": 128,
-      "scale_offset": 2243072,
+      "scale_offset": 2591420,
       "scale_nbytes": 512
     },
     {
@@ -622,10 +622,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 2243584,
+      "offset": 2591932,
       "nbytes": 16384,
       "rows": 128,
-      "scale_offset": 2259968,
+      "scale_offset": 2608316,
       "scale_nbytes": 512
     },
     {
@@ -635,10 +635,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 2260480,
+      "offset": 2608828,
       "nbytes": 32768,
       "rows": 256,
-      "scale_offset": 2293248,
+      "scale_offset": 2641596,
       "scale_nbytes": 1024
     },
     {
@@ -647,7 +647,7 @@
         256
       ],
       "dtype": "fp32",
-      "offset": 2294272,
+      "offset": 2642620,
       "nbytes": 1024
     },
     {
@@ -657,10 +657,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 2295296,
+      "offset": 2643644,
       "nbytes": 73728,
       "rows": 576,
-      "scale_offset": 2369024,
+      "scale_offset": 2717372,
       "scale_nbytes": 2304
     },
     {
@@ -670,10 +670,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 2371328,
+      "offset": 2719676,
       "nbytes": 73728,
       "rows": 576,
-      "scale_offset": 2445056,
+      "scale_offset": 2793404,
       "scale_nbytes": 2304
     },
     {
@@ -683,10 +683,10 @@
         576
       ],
       "dtype": "int4",
-      "offset": 2447360,
+      "offset": 2795708,
       "nbytes": 73728,
       "rows": 256,
-      "scale_offset": 2521088,
+      "scale_offset": 2869436,
       "scale_nbytes": 1024
     },
     {
@@ -695,7 +695,7 @@
         256
       ],
       "dtype": "fp32",
-      "offset": 2522112,
+      "offset": 2870460,
       "nbytes": 1024
     },
     {
@@ -705,10 +705,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 2523136,
+      "offset": 2871484,
       "nbytes": 32768,
       "rows": 256,
-      "scale_offset": 2555904,
+      "scale_offset": 2904252,
       "scale_nbytes": 1024
     },
     {
@@ -718,10 +718,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 2556928,
+      "offset": 2905276,
       "nbytes": 16384,
       "rows": 128,
-      "scale_offset": 2573312,
+      "scale_offset": 2921660,
       "scale_nbytes": 512
     },
     {
@@ -731,10 +731,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 2573824,
+      "offset": 2922172,
       "nbytes": 16384,
       "rows": 128,
-      "scale_offset": 2590208,
+      "scale_offset": 2938556,
       "scale_nbytes": 512
     },
     {
@@ -744,10 +744,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 2590720,
+      "offset": 2939068,
       "nbytes": 32768,
       "rows": 256,
-      "scale_offset": 2623488,
+      "scale_offset": 2971836,
       "scale_nbytes": 1024
     },
     {
@@ -756,7 +756,7 @@
         256
       ],
       "dtype": "fp32",
-      "offset": 2624512,
+      "offset": 2972860,
       "nbytes": 1024
     },
     {
@@ -766,10 +766,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 2625536,
+      "offset": 2973884,
       "nbytes": 73728,
       "rows": 576,
-      "scale_offset": 2699264,
+      "scale_offset": 3047612,
       "scale_nbytes": 2304
     },
     {
@@ -779,10 +779,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 2701568,
+      "offset": 3049916,
       "nbytes": 73728,
       "rows": 576,
-      "scale_offset": 2775296,
+      "scale_offset": 3123644,
       "scale_nbytes": 2304
     },
     {
@@ -792,10 +792,10 @@
         576
       ],
       "dtype": "int4",
-      "offset": 2777600,
+      "offset": 3125948,
       "nbytes": 73728,
       "rows": 256,
-      "scale_offset": 2851328,
+      "scale_offset": 3199676,
       "scale_nbytes": 1024
     },
     {
@@ -804,7 +804,7 @@
         256
       ],
       "dtype": "fp32",
-      "offset": 2852352,
+      "offset": 3200700,
       "nbytes": 1024
     },
     {
@@ -814,10 +814,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 2853376,
+      "offset": 3201724,
       "nbytes": 32768,
       "rows": 256,
-      "scale_offset": 2886144,
+      "scale_offset": 3234492,
       "scale_nbytes": 1024
     },
     {
@@ -827,10 +827,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 2887168,
+      "offset": 3235516,
       "nbytes": 16384,
       "rows": 128,
-      "scale_offset": 2903552,
+      "scale_offset": 3251900,
       "scale_nbytes": 512
     },
     {
@@ -840,10 +840,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 2904064,
+      "offset": 3252412,
       "nbytes": 16384,
       "rows": 128,
-      "scale_offset": 2920448,
+      "scale_offset": 3268796,
       "scale_nbytes": 512
     },
     {
@@ -853,10 +853,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 2920960,
+      "offset": 3269308,
       "nbytes": 32768,
       "rows": 256,
-      "scale_offset": 2953728,
+      "scale_offset": 3302076,
       "scale_nbytes": 1024
     },
     {
@@ -865,7 +865,7 @@
         256
       ],
       "dtype": "fp32",
-      "offset": 2954752,
+      "offset": 3303100,
       "nbytes": 1024
     },
     {
@@ -875,10 +875,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 2955776,
+      "offset": 3304124,
       "nbytes": 73728,
       "rows": 576,
-      "scale_offset": 3029504,
+      "scale_offset": 3377852,
       "scale_nbytes": 2304
     },
     {
@@ -888,10 +888,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 3031808,
+      "offset": 3380156,
       "nbytes": 73728,
       "rows": 576,
-      "scale_offset": 3105536,
+      "scale_offset": 3453884,
       "scale_nbytes": 2304
     },
     {
@@ -901,10 +901,10 @@
         576
       ],
       "dtype": "int4",
-      "offset": 3107840,
+      "offset": 3456188,
       "nbytes": 73728,
       "rows": 256,
-      "scale_offset": 3181568,
+      "scale_offset": 3529916,
       "scale_nbytes": 1024
     },
     {
@@ -913,7 +913,7 @@
         256
       ],
       "dtype": "fp32",
-      "offset": 3182592,
+      "offset": 3530940,
       "nbytes": 1024
     },
     {
@@ -923,10 +923,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 3183616,
+      "offset": 3531964,
       "nbytes": 32768,
       "rows": 256,
-      "scale_offset": 3216384,
+      "scale_offset": 3564732,
       "scale_nbytes": 1024
     },
     {
@@ -936,10 +936,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 3217408,
+      "offset": 3565756,
       "nbytes": 16384,
       "rows": 128,
-      "scale_offset": 3233792,
+      "scale_offset": 3582140,
       "scale_nbytes": 512
     },
     {
@@ -949,10 +949,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 3234304,
+      "offset": 3582652,
       "nbytes": 16384,
       "rows": 128,
-      "scale_offset": 3250688,
+      "scale_offset": 3599036,
       "scale_nbytes": 512
     },
     {
@@ -962,10 +962,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 3251200,
+      "offset": 3599548,
       "nbytes": 32768,
       "rows": 256,
-      "scale_offset": 3283968,
+      "scale_offset": 3632316,
       "scale_nbytes": 1024
     },
     {
@@ -974,7 +974,7 @@
         256
       ],
       "dtype": "fp32",
-      "offset": 3284992,
+      "offset": 3633340,
       "nbytes": 1024
     },
     {
@@ -984,10 +984,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 3286016,
+      "offset": 3634364,
       "nbytes": 73728,
       "rows": 576,
-      "scale_offset": 3359744,
+      "scale_offset": 3708092,
       "scale_nbytes": 2304
     },
     {
@@ -997,10 +997,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 3362048,
+      "offset": 3710396,
       "nbytes": 73728,
       "rows": 576,
-      "scale_offset": 3435776,
+      "scale_offset": 3784124,
       "scale_nbytes": 2304
     },
     {
@@ -1010,10 +1010,10 @@
         576
       ],
       "dtype": "int4",
-      "offset": 3438080,
+      "offset": 3786428,
       "nbytes": 73728,
       "rows": 256,
-      "scale_offset": 3511808,
+      "scale_offset": 3860156,
       "scale_nbytes": 1024
     },
     {
@@ -1022,7 +1022,7 @@
         256
       ],
       "dtype": "fp32",
-      "offset": 3512832,
+      "offset": 3861180,
       "nbytes": 1024
     },
     {
@@ -1032,10 +1032,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 3513856,
+      "offset": 3862204,
       "nbytes": 32768,
       "rows": 256,
-      "scale_offset": 3546624,
+      "scale_offset": 3894972,
       "scale_nbytes": 1024
     },
     {
@@ -1045,10 +1045,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 3547648,
+      "offset": 3895996,
       "nbytes": 16384,
       "rows": 128,
-      "scale_offset": 3564032,
+      "scale_offset": 3912380,
       "scale_nbytes": 512
     },
     {
@@ -1058,10 +1058,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 3564544,
+      "offset": 3912892,
       "nbytes": 16384,
       "rows": 128,
-      "scale_offset": 3580928,
+      "scale_offset": 3929276,
       "scale_nbytes": 512
     },
     {
@@ -1071,10 +1071,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 3581440,
+      "offset": 3929788,
       "nbytes": 32768,
       "rows": 256,
-      "scale_offset": 3614208,
+      "scale_offset": 3962556,
       "scale_nbytes": 1024
     },
     {
@@ -1083,7 +1083,7 @@
         256
       ],
       "dtype": "fp32",
-      "offset": 3615232,
+      "offset": 3963580,
       "nbytes": 1024
     },
     {
@@ -1093,10 +1093,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 3616256,
+      "offset": 3964604,
       "nbytes": 73728,
       "rows": 576,
-      "scale_offset": 3689984,
+      "scale_offset": 4038332,
       "scale_nbytes": 2304
     },
     {
@@ -1106,10 +1106,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 3692288,
+      "offset": 4040636,
       "nbytes": 73728,
       "rows": 576,
-      "scale_offset": 3766016,
+      "scale_offset": 4114364,
       "scale_nbytes": 2304
     },
     {
@@ -1119,10 +1119,10 @@
         576
       ],
       "dtype": "int4",
-      "offset": 3768320,
+      "offset": 4116668,
       "nbytes": 73728,
       "rows": 256,
-      "scale_offset": 3842048,
+      "scale_offset": 4190396,
       "scale_nbytes": 1024
     },
     {
@@ -1131,7 +1131,7 @@
         256
       ],
       "dtype": "fp32",
-      "offset": 3843072,
+      "offset": 4191420,
       "nbytes": 1024
     },
     {
@@ -1141,10 +1141,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 3844096,
+      "offset": 4192444,
       "nbytes": 32768,
       "rows": 256,
-      "scale_offset": 3876864,
+      "scale_offset": 4225212,
       "scale_nbytes": 1024
     },
     {
@@ -1154,10 +1154,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 3877888,
+      "offset": 4226236,
       "nbytes": 16384,
       "rows": 128,
-      "scale_offset": 3894272,
+      "scale_offset": 4242620,
       "scale_nbytes": 512
     },
     {
@@ -1167,10 +1167,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 3894784,
+      "offset": 4243132,
       "nbytes": 16384,
       "rows": 128,
-      "scale_offset": 3911168,
+      "scale_offset": 4259516,
       "scale_nbytes": 512
     },
     {
@@ -1180,10 +1180,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 3911680,
+      "offset": 4260028,
       "nbytes": 32768,
       "rows": 256,
-      "scale_offset": 3944448,
+      "scale_offset": 4292796,
       "scale_nbytes": 1024
     },
     {
@@ -1192,7 +1192,7 @@
         256
       ],
       "dtype": "fp32",
-      "offset": 3945472,
+      "offset": 4293820,
       "nbytes": 1024
     },
     {
@@ -1202,10 +1202,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 3946496,
+      "offset": 4294844,
       "nbytes": 73728,
       "rows": 576,
-      "scale_offset": 4020224,
+      "scale_offset": 4368572,
       "scale_nbytes": 2304
     },
     {
@@ -1215,10 +1215,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 4022528,
+      "offset": 4370876,
       "nbytes": 73728,
       "rows": 576,
-      "scale_offset": 4096256,
+      "scale_offset": 4444604,
       "scale_nbytes": 2304
     },
     {
@@ -1228,10 +1228,10 @@
         576
       ],
       "dtype": "int4",
-      "offset": 4098560,
+      "offset": 4446908,
       "nbytes": 73728,
       "rows": 256,
-      "scale_offset": 4172288,
+      "scale_offset": 4520636,
       "scale_nbytes": 1024
     },
     {
@@ -1240,7 +1240,7 @@
         256
       ],
       "dtype": "fp32",
-      "offset": 4173312,
+      "offset": 4521660,
       "nbytes": 1024
     },
     {
@@ -1250,10 +1250,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 4174336,
+      "offset": 4522684,
       "nbytes": 32768,
       "rows": 256,
-      "scale_offset": 4207104,
+      "scale_offset": 4555452,
       "scale_nbytes": 1024
     },
     {
@@ -1263,10 +1263,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 4208128,
+      "offset": 4556476,
       "nbytes": 16384,
       "rows": 128,
-      "scale_offset": 4224512,
+      "scale_offset": 4572860,
       "scale_nbytes": 512
     },
     {
@@ -1276,10 +1276,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 4225024,
+      "offset": 4573372,
       "nbytes": 16384,
       "rows": 128,
-      "scale_offset": 4241408,
+      "scale_offset": 4589756,
       "scale_nbytes": 512
     },
     {
@@ -1289,10 +1289,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 4241920,
+      "offset": 4590268,
       "nbytes": 32768,
       "rows": 256,
-      "scale_offset": 4274688,
+      "scale_offset": 4623036,
       "scale_nbytes": 1024
     },
     {
@@ -1301,7 +1301,7 @@
         256
       ],
       "dtype": "fp32",
-      "offset": 4275712,
+      "offset": 4624060,
       "nbytes": 1024
     },
     {
@@ -1311,10 +1311,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 4276736,
+      "offset": 4625084,
       "nbytes": 73728,
       "rows": 576,
-      "scale_offset": 4350464,
+      "scale_offset": 4698812,
       "scale_nbytes": 2304
     },
     {
@@ -1324,10 +1324,10 @@
         256
       ],
       "dtype": "int4",
-      "offset": 4352768,
+      "offset": 4701116,
       "nbytes": 73728,
       "rows": 576,
-      "scale_offset": 4426496,
+      "scale_offset": 4774844,
       "scale_nbytes": 2304
     },
     {
@@ -1337,10 +1337,10 @@
         576
       ],
       "dtype": "int4",
-      "offset": 4428800,
+      "offset": 4777148,
       "nbytes": 73728,
       "rows": 256,
-      "scale_offset": 4502528,
+      "scale_offset": 4850876,
       "scale_nbytes": 1024
     },
     {
@@ -1349,8 +1349,15 @@
         256
       ],
       "dtype": "fp32",
-      "offset": 4503552,
+      "offset": 4851900,
       "nbytes": 1024
     }
-  ]
+  ],
+  "checkpoint_step": 1144,
+  "checkpoint_val_loss": null,
+  "training": {
+    "stage": "sft",
+    "tokens_seen": null,
+    "examples": 9143
+  }
 }

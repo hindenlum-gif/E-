@@ -173,7 +173,14 @@ def format_messages(messages: list[dict], tools: dict[str, Tool] | None = None,
         else:
             raise ValueError(f"unknown role {role!r}")
     if add_generation_prompt:
-        parts.append("<|assistant|>\n")
+        # NOTE: no trailing newline here.  In training data the newline
+        # after <|assistant|> merges with the first word of the reply
+        # into a single BPE pre-token, so a prompt ending in a bare
+        # "\n" token is an unseen token boundary and generation
+        # degrades (the model may emit a new <|user|> turn instead of
+        # answering).  Ending at the marker matches training exactly;
+        # the model itself generates that first "\n<word>" token.
+        parts.append("<|assistant|>")
     return "".join(parts)
 
 
@@ -223,17 +230,22 @@ class AgentLoop:
 
     def __init__(self, generate_fn: Callable[[str, int], str],
                  tools: dict[str, Tool] | None = None,
-                 max_steps: int = 6, max_new_tokens: int = 512):
+                 max_steps: int = 6, max_new_tokens: int = 512,
+                 include_system: bool = True):
         self.generate_fn = generate_fn
         self.tools = tools if tools is not None else default_tools()
         self.max_steps = max_steps
         self.max_new_tokens = max_new_tokens
+        # Some checkpoints (e.g. the basics release) are trained on
+        # system-less chat format; include_system=False matches them.
+        self.include_system = include_system
 
     def run(self, user_text: str, system: str | None = None) -> AgentResult:
-        messages: list[dict] = [
-            {"role": "system", "content": system or render_system_prompt(self.tools)},
-            {"role": "user", "content": user_text},
-        ]
+        messages: list[dict] = []
+        if self.include_system:
+            messages.append(
+                {"role": "system", "content": system or render_system_prompt(self.tools)})
+        messages.append({"role": "user", "content": user_text})
         result = AgentResult(final_text="", messages=messages)
         for _step in range(self.max_steps + 1):
             prompt = format_messages(messages, add_generation_prompt=True,
