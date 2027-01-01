@@ -159,21 +159,31 @@ def _write_token_file(ids, out_path) -> int:
 
 
 def _split_token_file(src_path, dst_path, start: int, count: int) -> int:
-    """Copy ``count`` uint16 tokens starting at ``start`` to a new file."""
+    """Copy ``count`` uint16 tokens starting at ``start`` to a new file.
+
+    Sequential read/write on purpose: the notebooks run this on a
+    Google Drive FUSE mount, where ``np.memmap`` page-ins over the
+    temp file can crawl or hang (observed: tokenize finished, then
+    silence with no train.bin ever appearing).  Plain buffered I/O
+    is merely slow on FUSE, not stuck.
+    """
     dst_path = Path(dst_path)
     dst_path.parent.mkdir(parents=True, exist_ok=True)
     if count <= 0:
         dst_path.write_bytes(b"")
         return 0
-    mm = np.memmap(src_path, dtype=np.uint16, mode="r")
-    with open(dst_path, "wb") as fh:
-        pos, remaining = start, count
+    written = 0
+    with open(src_path, "rb") as src, open(dst_path, "wb") as fh:
+        src.seek(int(start) * 2)
+        remaining = int(count) * 2
         while remaining > 0:
-            step = min(remaining, 4_000_000)
-            fh.write(np.asarray(mm[pos:pos + step]).tobytes())
-            pos += step
-            remaining -= step
-    return int(count)
+            chunk = src.read(min(1 << 20, remaining))
+            if not chunk:
+                break
+            fh.write(chunk)
+            written += len(chunk) // 2
+            remaining -= len(chunk)
+    return int(written)
 
 
 def prepare_dataset(input_paths, tokenizer: ByteTokenizer, out_dir,
@@ -197,6 +207,7 @@ def prepare_dataset(input_paths, tokenizer: ByteTokenizer, out_dir,
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     tmp_path = out / "_all_tokens.tmp.bin"
+    sidecar_path = out / "_all_tokens.complete.json"
     n_docs = 0
 
     def docs():
@@ -205,15 +216,47 @@ def prepare_dataset(input_paths, tokenizer: ByteTokenizer, out_dir,
             n_docs += 1
             yield doc
 
-    total = write_bin(docs(), tokenizer, tmp_path)
+    # Reuse a finished temp left by a run that died during the split
+    # phase (sidecar written right after tokenizing, before splitting).
+    # Older temps have no sidecar: fall back to a size heuristic — a
+    # complete temp holds ~2 bytes/token at ~3.6-4.4 bytes/token of
+    # corpus, so its size must land in that window for the corpus.
+    total = None
+    reused_temp = False
+    if tmp_path.exists():
+        tmp_size = tmp_path.stat().st_size
+        announced = None
+        if sidecar_path.exists():
+            try:
+                announced = int(json.loads(
+                    sidecar_path.read_text(encoding="utf-8")).get("total_tokens", 0) or 0)
+            except Exception:
+                announced = None
+        if announced and tmp_size == announced * 2:
+            total = announced
+            reused_temp = True
+            print(f"reusing completed token temp ({total:,} tokens) "
+                  "from an interrupted split")
+        elif tmp_size > 0 and tmp_size % 2 == 0:
+            corpus_bytes = sum(Path(p).stat().st_size for p in files)
+            if corpus_bytes * 2 / 4.4 <= tmp_size <= corpus_bytes * 2 / 3.6:
+                total = tmp_size // 2
+                reused_temp = True
+                print(f"reusing existing token temp ({total:,} tokens; "
+                      "size matches corpus, no sidecar)")
+    if total is None:
+        total = write_bin(docs(), tokenizer, tmp_path)
+        sidecar_path.write_text(json.dumps({"total_tokens": total}),
+                                encoding="utf-8")
     n_val = max(1, int(total * val_frac)) if total > 10 else 0
     n_train = _split_token_file(tmp_path, out / "train.bin", 0, total - n_val)
     n_val_written = _split_token_file(tmp_path, out / "val.bin", total - n_val, n_val)
     tmp_path.unlink(missing_ok=True)
+    sidecar_path.unlink(missing_ok=True)
     stats = {"train_tokens": n_train, "val_tokens": n_val_written,
              "total_tokens": total, "docs": n_docs,
              "train_docs": n_docs, "val_docs": 0, "files": len(files),
-             "token_stream_split": True}
+             "token_stream_split": True, "reused_temp": reused_temp}
     (out / "prepare_complete.json").write_text(
         json.dumps(stats, indent=2), encoding="utf-8")
     return stats

@@ -320,8 +320,8 @@ print('config written:', cfg_path, 'init checkpoint:', init_ckpt)
 PREPARE = r'''# @title 8) Tokenize corpus2 into bins (~100M+ tokens, several minutes)
 bin2_dir = WORK / 'data/bin2'
 if not (bin2_dir / 'prepare_complete.json').exists():
-    for f in bin2_dir.glob('*.bin'):
-        f.unlink()  # discard partial bins from an interrupted/OOM run
+    # prepare_dataset reuses a finished temp left by an interrupted
+    # split; otherwise it (re)tokenizes from scratch, overwriting parts.
     run([PY, REPO / 'scripts/prepare_data.py', '--input', corpus2_path,
          '--tokenizer', tok_path, '--out', bin2_dir])
 for f in sorted(bin2_dir.glob('*.bin')):

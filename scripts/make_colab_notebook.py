@@ -210,8 +210,8 @@ print('model config written with vocab', _tok.vocab_size)
 PREPARE = """# @title 7) Tokenize the corpus into train/val bins (~50M tokens, a few minutes)
 bin_dir = WORK/'data/bin'
 if not (bin_dir/'prepare_complete.json').exists():
-    for f in bin_dir.glob('*.bin'):
-        f.unlink()  # discard partial bins from an interrupted/OOM run
+    # prepare_dataset reuses a finished temp left by an interrupted
+    # split; otherwise it (re)tokenizes from scratch, overwriting parts.
     run([PY, REPO/'scripts/prepare_data.py', '--input', corpus_path,
          '--tokenizer', tok_path, '--out', bin_dir])
 for f in sorted(bin_dir.glob('*.bin')):

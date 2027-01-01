@@ -7,6 +7,11 @@ versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
 ### Added
+- Drive-FUSE-safe corpus split in `prepare_dataset`: sequential copy
+  instead of `np.memmap` over the token temp (mmap page-ins on Google
+  Drive can hang after tokenizing finishes), plus temp salvage — a
+  finished temp from an interrupted split is reused (sidecar-verified,
+  or a corpus-size heuristic for older temps) instead of retokenizing.
 - Kaggle twin of the Phase-2 notebook (`369AI_Train_Phase2_100M_Kaggle.ipynb`,
   generator `scripts/make_kaggle_notebook_v2.py`): same +100M-token
   conversations+English training on Kaggle's free GPU, with inputs resolved
