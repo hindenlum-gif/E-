@@ -15,13 +15,14 @@
 - **Agent-ready**: trained (SFT stage included) to follow a strict `<tool_call>` JSON protocol, with a host-side agent loop, safe calculator tool, and example trajectories.
 - **Properly licensed**: Apache-2.0 for code, tokenizer, sample data and released weights (see [LICENSE](LICENSE) / [NOTICE](NOTICE)). Model card in [MODEL_CARD.md](MODEL_CARD.md).
 
-> **Trained basics release:** `web/demo-model/` now contains a real trained
-> checkpoint (`369AI-10M-basics`, manifest `trained: true`): pretrained for one
-> epoch on a generated 10.1M-token basics corpus (val loss 0.367) and SFT-tuned
-> for chat + calculator tool calls. It answers basic factual/arithmetic/code
-> questions in the browser — with the limits of a 9.4M model trained on
-> synthetic basics (see [MODEL_CARD.md](MODEL_CARD.md)). Swap in your own
-> corpus and training run via the pipeline below for a stronger model.
+> **Trained release (`369AI-10M-real`):** `web/demo-model/` contains a model
+> pretrained on **49,987,584 tokens** of free real English (TinyStories +
+> Project Gutenberg, val loss 4.70) via the one-click Colab notebook below,
+> then SFT-tuned for chat + calculator tool calls. Chat behaviours (greetings,
+> jokes, tool use) work; general factual knowledge is still weak at this
+> scale — see the honest sample list in [MODEL_CARD.md](MODEL_CARD.md).
+> (The earlier template-corpus `369AI-10M-basics` remains reproducible via
+> `configs/369ai-10m-basics.json`.)
 
 > **Train the real-data model (50M tokens, one click):** open
 > [`369AI_Train_50M.ipynb`](369AI_Train_50M.ipynb) in Google Colab, select a free

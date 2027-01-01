@@ -46,6 +46,14 @@ versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   over-triggering the tool.
 - Web UI: temperature now defaults to 0.00 (greedy) and malformed
   `<tool_call>` markup is never displayed raw.
+- **Real-data release (`369AI-10M-real`)**: trained in Colab on TinyStories +
+  Project Gutenberg (49,987,584 tokens seen, val loss 4.70), 8,192-vocab BPE,
+  SFT v2; exported 5,045,248-byte int4 bundle replacing the template-corpus
+  basics model in `web/demo-model/`. Verified in Node: greetings/jokes/
+  clarification/tool-call behaviours fixed; general factual knowledge still
+  weak at this training scale (see MODEL_CARD.md).
+- One-click Drive→GitHub bundle publisher notebook
+  (`369AI_Publish_Bundle.ipynb`, token entered at runtime — never committed).
 - Apache-2.0 licensing (`LICENSE`, `NOTICE`), model card, citation,
   CI (unit tests, JS parity, end-to-end CPU smoke run).
 
